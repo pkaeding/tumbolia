@@ -51,7 +51,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--paper) 62%, transparent)
 h3 { font: 400 1.5rem/1.1 Gloock, serif; margin: 0; }
 .about { width: min(720px, 94vw); max-height: 88dvh; margin: auto; border: 1.5px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: 3px; background: var(--paper); overflow: visible; }
 .sheet { max-height: 88dvh; overflow-y: auto; padding: clamp(20px, 5vw, 44px); } .about h2 { font-size: 3rem; margin-bottom: .4em; }
-.about article { display: flex; gap: 22px; margin: 28px 0; } .about figure { margin: 0; flex: 0 0 132px; } .about img { width: 132px; height: auto; display: block; border: 1.5px solid var(--ink); filter: grayscale(1) contrast(1.1); } .about figcaption { font-size: .8rem; line-height: 1.3; margin-top: .4em; } .about .years { font-style: italic; margin-bottom: .4em; }
+.about article { display: flex; gap: 22px; margin: 28px 0; } .about figure { margin: 0; flex: 0 0 132px; } .about div > figure { margin-top: .8em; } .about div > figure img { width: min(300px, 100%); } .about img { width: 132px; height: auto; display: block; border: 1.5px solid var(--ink); background: #f1e6cf; }
+.about .number { width: 132px; border: 1.5px solid var(--ink); background: #f1e6cf; color: #1d1a30; font: .74rem/1.02 'Courier Prime', monospace; overflow-wrap: anywhere; padding: 5px; } .about figcaption { font-size: .8rem; line-height: 1.3; margin-top: .4em; } .about .years { font-style: italic; margin-bottom: .4em; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 2px 22px; margin: .5em 0 1.4em; } .keys dd { margin: 0; font-weight: 600; } .bar .who { flex: 0 0 44px; }
 @media (max-width: 520px) { .about article { flex-direction: column; gap: 10px; } }
 .map { width: 100vw; height: 100dvh; margin: 0; } .map[open] { display: grid; place-content: center; justify-items: center; text-align: center; } .map::backdrop { background: color-mix(in srgb, var(--paper) 93%, transparent); }

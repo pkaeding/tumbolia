@@ -8,4 +8,8 @@
   irrational magnetic fields", *Physical Review B* 14 (1976): the butterfly.
 - **OEIS**: A005206 (G), A005374 (H), A005185 (Q), A005378 and A005379 (F and M), used to check ours.
 - **Roger N. Shepard**, "Circularity in Judgments of Relative Pitch", *JASA* 36 (1964).
-- **M. C. Escher**: named only. His works are in copyright and are not reproduced.
+- **M. C. Escher**: his prints and drawings are in copyright and are not reproduced. Shown on the
+  About page, from Wikimedia Commons, re-cut as engravings with `scripts/engrave.py`:
+  - his [portrait](https://commons.wikimedia.org/wiki/File:Maurits_Cornelis_Escher.jpg), Hans Peters for Anefo, 1971, CC0
+  - two [stamps](https://commons.wikimedia.org/wiki/File:Postzegel_NL_nr542-543.jpg) he designed for the Dutch post office, 1949, marked public domain
+- **Bach's [portrait](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg)**: Elias Gottlob Haussmann, public domain, from Wikimedia Commons, re-cut the same way.
