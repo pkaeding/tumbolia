@@ -111,12 +111,19 @@ Vite, TypeScript, three.js. Static files with relative paths.
 Chambers register by being in the folder (`import.meta.glob`).
 
 ### The nested loop
-Every chamber is built in its own units inside a ball of radius 1. Its seed is a
-similarity transform (position, turn, scale) that places the next chamber's ball inside
-it. The engine draws three frames about the current one: parent, current, child. When the
-camera enters the child's ball, its position is mapped through the inverse transform, the
-child becomes current, and a new child is attached. Leaving the ball does the reverse.
-`src/core/loop.ts` holds that mathematics.
+Every chamber is built in its own units inside a ball of radius 40, and is always drawn in
+those units, so nothing loses precision however far you go. Its seed is a small ball. The
+seed's skin is a window: the next chamber is drawn first, with the camera moved into that
+chamber's units, and the skin shows that picture exactly in place. When the camera reaches
+the skin the window fills the view, so stepping through changes nothing you can see.
+Where you are is one number, `depth`, which counts chambers and has no end either way.
+`src/engine/journey.ts` holds the mathematics and `src/engine/theatre.ts` the drawing.
+
+### The look
+Everything is an engraving. Light becomes lines (`src/engine/ink.ts`), edges are inked and
+the paper has a grain (`src/engine/passes.ts`). Each chamber is a plate of its own: a paper,
+an ink and two colours. Pale plates and dark scratchboard plates take turns, so each seed
+stands out from the chamber that holds it.
 
 ## Testing
 - `tests/`: core against published values; invariants; content rules; import rules.

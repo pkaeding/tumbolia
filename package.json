@@ -11,6 +11,9 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/courier-prime": "^6.0.0",
+    "@fontsource/gloock": "^6.0.0",
+    "@fontsource/spectral": "^6.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

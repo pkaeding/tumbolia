@@ -27,6 +27,7 @@ npm run e2e -- --trace off            # the whole loop in a real browser
 git config core.hooksPath .githooks   # once per clone: code commits need a prompt log entry
 ```
 - [docs/SPEC.md](docs/SPEC.md): what it is for and how it is put together
+- [docs/BUILDING.md](docs/BUILDING.md): how to add a chamber
 - [docs/PROGRESS.md](docs/PROGRESS.md): what is done and what is next
 - [docs/CREDITS.md](docs/CREDITS.md): sources and rights
 - [prompts/](prompts): the prompts that produced the code ([method](https://jackdanger.com/promptlog/))
