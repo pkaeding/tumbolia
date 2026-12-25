@@ -45,5 +45,8 @@ SIZE=390x844 URL=... OUT=... node scripts/shots.mjs <id> <id>+play
 ```
 Look with your own eyes, several times, and improve it each time. Would somebody stop scrolling for this? Is the idea visible before a word is read? Is there one clear thing to look at?
 
+### Weighing it
+`URL=... node scripts/measure.mjs <id>` prints triangles, draw calls, script time and flashes a second, which must stay under 3.
+
 ## Committing
 Stage by name, then `scripts/commit.sh <slug> "<subject>" < decisions.md`, where the text is the "Key decisions": what you chose and why.
