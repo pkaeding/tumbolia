@@ -127,7 +127,8 @@ export const build: Build = (kit) => {
     if (r.sign === 'IOU' && muttered && ants.sign === 'IOU') { muttered = false; kit.secret('I O U. A message needs somebody far enough away to read it. Until you came, this was only ants.'); }
   }
   function act(seconds = 14) { busy = Math.max(busy, seconds); high = 0; }
-  function ask(s: Sign) { before = s; ants.ask(s); talk = false; act(30); if (level === 4) kit.look({ focus: [innerWidth > 800 ? -3 : 0, 0, 2.6], yaw: 0, pitch: 1, dist: 35 }); }
+  function ask(s: Sign) { before = s; ants.ask(s); talk = false; act(30); if (level === 4) kit.look(whole()); }
+  const whole = (): View => ({ focus: [innerWidth > 800 ? -3 : 0, 0, 2.6], yaw: 0, pitch: 1, dist: 35 });
   function touch(x: number, z: number) { if (Math.abs(x) > WIDE / 2 || Math.abs(z) > DEEP / 2) return; const n = ants.scatter(x, z, 2.6); act(20); for (let i = 0; i < Math.min(8, 2 + n / 30); i++) setTimeout(() => kit.sound.tick(0.05, 900 + Math.random() * 1800), i * 40); }
   dye(); place(0); read(); colour();
 
@@ -167,6 +168,7 @@ export const build: Build = (kit) => {
         button('cull', 'Take away a third', () => { const n = Math.ceil(ants.living / 3); ants.remove(n); act(); read(); moved = true; kit.letGo(`${n} ants, not one of them missed`); }),
         button('restore', 'All ants back', () => { ants.restore(); act(); read(); }), shuffle);
     },
+    playing(open) { if (level === 4 && innerWidth > 800) kit.look(open ? whole() : null); },
     leave() { high = 0; },
   };
 };
