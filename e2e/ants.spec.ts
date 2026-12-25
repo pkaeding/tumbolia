@@ -21,3 +21,7 @@ test('the levels go from one ant up, and far off it says one thing more', async 
   await expect(async () => { await live(page, 5); await expect(page.locator('.toast')).toContainText('I O U', { timeout: 500 }); }).toPass({ timeout: 90_000 });
   expect((await kept(page)).found).toEqual(['ants']); fine();
 });
+test('leaving one ant, by scrolling, gives back the whole colony', async ({ page }) => {
+  const { fine } = await visit(page, 'ants'); await tab(page, 'play'); await toy(page, 'level').fill('0'); await expect(toy(page, 'level-note')).toContainText('The red one');
+  await page.mouse.move(900, 300); await page.mouse.wheel(0, 40); await expect(toy(page, 'level')).toHaveValue('4'); await expect(toy(page, 'level-note')).not.toContainText('The red one'); fine();
+});

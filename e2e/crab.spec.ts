@@ -17,3 +17,7 @@ test('the ribbon is cut and joined, and a note names its place from both ends', 
   await toy(page, 'join').locator('input[value=plain]').check({ force: true });
   await expect(page.locator('body')).toContainText('the colours clash', { timeout: 60_000 }); fine();
 });
+test('leaving the view gets you off the crab', async ({ page }) => {
+  const { fine } = await visit(page, 'crab'); await tab(page, 'play'); await toy(page, 'ride').click(); await expect(toy(page, 'ride')).toHaveText('Get off');
+  await page.mouse.move(900, 300); await page.mouse.wheel(0, 40); await expect(toy(page, 'ride')).toHaveText('Ride with the brass crab'); fine();
+});

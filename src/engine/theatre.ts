@@ -50,7 +50,7 @@ export class Theatre {
   private shiftGoal = { x: 0, y: 0 };
   private clock = 0;
   private current = -1;
-  private special: { view: View; weight: number; on: boolean } | null = null;
+  private special: { view: View; weight: number; on: boolean; released?: () => void } | null = null;
   private slow = 0;
   private held = false;
   private hot: Room | null = null;
@@ -103,7 +103,7 @@ export class Theatre {
         ink: (o) => new InkMaterial(room.chamber.plate, o),
         mesh: (g, m, to = room.scene) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; to.add(x); return x; },
         tap: (o, fn) => { room.taps.set(o, fn); },
-        look: (v) => { if (this.now === room) this.look(v); },
+        look: (v, released) => { if (this.now === room) this.look(v, released); },
         haze: (a, b) => { room.haze = [a, b]; },
         say: this.hooks.say, secret: (t) => this.hooks.secret(t, room.chamber.id), letGo: this.hooks.letGo,
       };
@@ -146,9 +146,9 @@ export class Theatre {
   go(depth: number) { this.slip(false); this.look(null); this.goal = depth; this.pace = Math.max(1, Math.abs(depth - this.depth) * 0.75); }
   inward() { this.go(Math.floor(this.depth - HOME + 1e-3) + 1 + HOME); }
   outward() { this.go(Math.ceil(this.depth - HOME - 1e-3) - 1 + HOME); }
-  look(v: View | null) {
-    if (v) this.special = { view: v, weight: this.special?.weight ?? 0, on: true };
-    else if (this.special) this.special.on = false;
+  look(v: View | null, released?: () => void) {
+    if (v) this.special = { view: v, weight: this.special?.weight ?? 0, on: true, released };
+    else if (this.special?.on) { this.special.on = false; this.special.released?.(); }
   }
   hold(on: boolean) { this.held = on; if (on) this.spin.yaw = this.spin.pitch = 0; }
   drag(dx: number, dy: number) {

@@ -47,20 +47,20 @@ export const build: Build = (kit) => {
 
   // --- the walk -------------------------------------------------------------
   let join: Join = 'twist', want: Join = 'twist', who: Who = 'both', walked = 46, pace = 5, playing = false, strolling = !kit.calm, sent = 46, clock = -1, played = 0;
-  let riding: Crab | null = null, rideFrom = 0, looked = 0, told = '', dirty = true;
+  let riding: Crab | null = null, rideFrom = 0, told = '', dirty = true;
   const state = readout('state', ''), named = readout('named', '');
   const lift = ribbon.notes.lift, piece = (index: number, side: Side) => index + (side === 'front' ? 0 : COUNT);
   const active = (c: Crab) => who === 'both' || who === c;
 
-  // The ride: the engine reads this view every frame for as long as it is wanted, so letting go of it is noticed.
+  // The ride: the engine reads this view every frame for as long as it is wanted.
   const eye = { focus: [0, 0, 0] as [number, number, number], yaw: 0, pitch: 0, far: 6 };
-  const view: View = { get focus(): P3 { return eye.focus; }, get yaw() { return eye.yaw; }, get pitch() { return eye.pitch; }, get dist() { looked = 0; return eye.far; } };
+  const view: View = { get focus(): P3 { return eye.focus; }, get yaw() { return eye.yaw; }, get pitch() { return eye.pitch; }, get dist() { return eye.far; } };
   const go = button('play', 'Play', () => (playing ? stop() : play())), rider = button('ride', 'Ride with the brass crab', () => (riding ? stopRide() : ride('first')));
   function label() { go.textContent = playing ? 'Stop' : 'Play'; rider.textContent = riding ? 'Get off' : 'Ride with the brass crab'; }
   function play() { playing = true; walked = sent = 0; played = 0; clock = -1; if (riding) rideFrom = 0; label(); }
   function stop() { playing = strolling = false; if (played > 0) kit.letGo(walked > LENGTH && join === 'twist' ? 'a tune, on its way back' : 'a tune, halfway to meeting itself'); told = ''; label(); }
-  function ride(c: Crab) { if (!playing) play(); riding = c; rideFrom = walked; looked = 0; if (who !== 'both' && who !== c) who = 'both'; aim(); kit.look(view); label(); }
-  function stopRide() { riding = null; kit.look(null); label(); }
+  function ride(c: Crab) { if (!playing) play(); riding = c; rideFrom = walked; if (who !== 'both' && who !== c) who = 'both'; aim(); kit.look(view, () => { riding = null; label(); }); label(); }
+  function stopRide() { kit.look(null); }
 
   const SIZE = 1.45, f = frameAt(0, shape), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), at = new THREE.Vector3(), m = new THREE.Matrix4();
   /** Puts a crab's axes in X (its way), Y (up from the paper) and Z (behind it), and its feet in `at`. */
@@ -113,9 +113,8 @@ export const build: Build = (kit) => {
         }
       }
       if (riding) {
-        aim(); looked += 1;
-        if (looked > 4) { riding = null; label(); }
-        else if (join === 'twist' && walked - rideFrom >= homeAfter('twist')) { rideFrom = Infinity; kit.secret('Twice round to come home once. You rode over both sides of the paper and never crossed an edge.'); }
+        aim();
+        if (join === 'twist' && walked - rideFrom >= homeAfter('twist')) { rideFrom = Infinity; kit.secret('Twice round to come home once. You rode over both sides of the paper and never crossed an edge.'); }
       }
       for (const c of crabs) {
         stand(c.id); c.snap *= Math.exp(-dt * 7); c.it.g.visible = active(c.id);

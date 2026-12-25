@@ -113,10 +113,13 @@ export const build: Build = (kit) => {
     }
     state.set(level === 0 ? 'The red one is only following its nose. Can you see the message from here?' : level === 1 ? `${mates} ants near the red one are walking its way. Nobody asked them to.` : level === 2 ? 'Blue sand smells. The scent leads the ants, and the ants lay more of it.' : level === 3 ? `${shapes} ${shapes === 1 ? 'shape' : 'shapes'} in the crowd, coloured apart. No ant is told which it is in.` : 'There it is.');
   }
+  const dial = () => slider('level', 'Look at', { min: 0, max: 4, value: level, show: (v) => LEVELS[v]! }, go); let turned: HTMLElement | null = null;
+  /** The visitor left the view, so the colony is seen whole again, and the slider says so. */
+  function surface() { level = 4; colour(); moved = true; if (turned) { const d = dial(); turned.replaceWith(d); turned = d; } }
   function go(n: number) {
     level = n; if (n < 2) pick();
-    if (n < 2) { eyeAt[0] = ants.x[hero]!; eyeAt[2] = ants.z[hero]!; eyeAt[1] = height(eyeAt[0], eyeAt[2]) + 0.1; follow.dist = n ? 7.5 : 2.9; follow.pitch = n ? 0.75 : 0.62; kit.look(follow); }
-    else kit.look(n === 2 ? { focus: [3, 0, 2.6], yaw: 0.12, pitch: 0.8, dist: 15 } : n === 3 ? { focus: [innerWidth > 800 ? -2 : 0, 0, 1.8], yaw: 0, pitch: 1.1, dist: 31 } : { focus: [0, 0, 1], yaw: 0, pitch: 1.2, dist: 38.6 });
+    if (n < 2) { eyeAt[0] = ants.x[hero]!; eyeAt[2] = ants.z[hero]!; eyeAt[1] = height(eyeAt[0], eyeAt[2]) + 0.1; follow.dist = n ? 7.5 : 2.9; follow.pitch = n ? 0.75 : 0.62; kit.look(follow, surface); }
+    else kit.look(n === 2 ? { focus: [3, 0, 2.6], yaw: 0.12, pitch: 0.8, dist: 15 } : n === 3 ? { focus: [innerWidth > 800 ? -2 : 0, 0, 1.8], yaw: 0, pitch: 1.1, dist: 31 } : { focus: [0, 0, 1], yaw: 0, pitch: 1.2, dist: 38.6 }, n === 4 ? undefined : surface);
     colour(); moved = true;
   }
   function read() {
@@ -162,7 +165,7 @@ export const build: Build = (kit) => {
     controls() {
       const shuffle = button('scramble', ants.scrambled ? 'Put the smells back' : 'Shuffle the smells', () => { ants.scramble(!ants.scrambled); act(40); shuffle.textContent = ants.scrambled ? 'Put the smells back' : 'Shuffle the smells'; if (ants.scrambled) kit.letGo('a word the colony was in the middle of'); });
       return h('div', {},
-        slider('level', 'Look at', { min: 0, max: 4, value: level, show: (v) => LEVELS[v]! }, go), state.el,
+        (turned = dial()), state.el,
         choice('ask', 'Ask the colony', ASK, ants.sign === 'IOU' ? before : ants.sign, ask), line.el,
         button('rain', 'Rain', () => { ants.rain(); raining = 3.2; wet = 1; act(30); }), button('finger', 'Poke them', () => touch(Math.random() * 16 - 8, Math.random() * 5 - 2)),
         button('cull', 'Take away a third', () => { const n = Math.ceil(ants.living / 3); ants.remove(n); act(); read(); moved = true; kit.letGo(`${n} ants, not one of them missed`); }),

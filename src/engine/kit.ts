@@ -26,8 +26,12 @@ export interface Kit {
   mesh(g: THREE.BufferGeometry, m: THREE.Material, to?: THREE.Object3D): THREE.Mesh;
   /** Call `fn` when the object, or anything in it, is tapped. */
   tap(o: THREE.Object3D, fn: (t: Touch) => void): void;
-  /** Ease the camera to a view of the chamber's own. `null` gives it back to the journey. */
-  look(v: View | null): void;
+  /**
+   * Ease the camera to a view of the chamber's own. `null` gives it back to the journey.
+   * `released` is called once if the view is given up: by the visitor moving on, by Escape, or by you.
+   * It is not called when another view takes its place.
+   */
+  look(v: View | null, released?: () => void): void;
   /** Where things begin to fade into the paper and where they are gone, from the eye at home. Default 38 and 118. */
   haze(near: number, far: number): void;
   /** The camera, in this chamber's units. Read only. */
