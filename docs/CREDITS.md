@@ -20,3 +20,5 @@
 - **Edmund Harriss**, "Collatz Seaweed": the way of drawing all the wondrous flights as one plant. Geometry and code here are ours.
 - **David Barina**, "Improved verification limit for the convergence of the Collatz conjecture", *Journal of Supercomputing* 81 (2025): checked to 2^71.
 - **Salvador Lucas**, "The origins of the halting problem" (2021): who first asked it, and in what words.
+- **Kurt Gödel** (1931), **J. Barkley Rosser** (1936) and **W. V. Quine**: the ideas of the chamber `godel`.
+  Typographical Number Theory, its codons, and the words *arithmoquine* and *uncle* are Hofstadter's.
