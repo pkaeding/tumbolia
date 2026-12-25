@@ -4,6 +4,7 @@ export default {
   wonder: 'This row of letters is a set of instructions for building a machine. Watch what the machine does to the row of letters.',
   seen: 'A deep blue workshop hung with ribbons of letter tiles, A, C, G and T, that turn slowly in the dark. In the middle a long strand of the same tiles stands on a great toothed wheel. A small brass machine on many legs walks along the strand with a crooked crest of labelled blocks on its back, setting a partner tile on top of each letter as it goes. Above it a glass ball hangs in two rings.',
   play: 'Tap a letter to change it, then press Run and see what machine you get. Or ask for a strand that copies itself, and break it by one letter.',
+  hint: 'Make the strand that copies itself one letter longer, and run it. Then look hard at what it leaves behind.',
   why: [
     'Read the letters in pairs and each pair names a part: cut here, step right, start copying. Bolt the parts together and you have a machine. The machine is then let loose on the very strand that described it.',
     'So the strand is three things at once. It is a program, because it says what to do. It is data, because it is what gets worked on. And it is the blueprint of its own reader. Nothing about the letters tells you which. It depends on who is holding them.',

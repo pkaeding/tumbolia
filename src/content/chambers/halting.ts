@@ -4,6 +4,7 @@ export default {
   wonder: 'Give it a number. Halve it if it is even; if it is odd, treble it and add one. Does every number come home to 1? Nobody knows.',
   seen: 'A huge clockwork machine stands on pale blue paper. Out of the bell on its top grows an orange coral of thousands of branches: each branch is a number, and each joint leads to the next number on the way down to 1. A tall spiral stair beside it measures how high the marble has climbed. On the front are number wheels, a sheet with a program on it and a lever that says STOP. A glass ball sits in a cup, with another place inside it.',
   play: 'Tap any branch of the coral to send a marble home from there. Or drop in a number of your own. The bell is 1.',
+  hint: 'Start something that will not stop. Give it more time, and then more again. In the end you must decide.',
   why: [
     'Start with 27 and you climb to 9232 before you come down, 111 steps later. Start with 26 and you are home in 10. Next-door numbers can lead such different lives, and nobody has found a way to see the length of a flight without flying it.',
     'Every number tried so far does come home. By 2025 computers had tried every one up to 2 to the power 71. Lothar Collatz’s question is still open, because all the numbers tried so far are none of the numbers that are left. Hofstadter calls a number that comes home wondrous.',

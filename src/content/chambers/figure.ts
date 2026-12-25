@@ -4,6 +4,7 @@ export default {
   wonder: 'Gold beasts are getting up and leaving. Look at the holes they came from. Somebody else has been standing there all along.',
   seen: 'A dark floor is covered to the last corner by two interlocking creatures cut from slabs: gold jerboas with tall ears and lifted tails, and rose travellers with hoods and packs. On the left the gold ones have stood up. On the right the rose ones have. In the middle they lie flat and fit exactly. Behind, the floor curls up like a great wave of the same pattern. One tile is missing, and a glass ball floats over the hole.',
   play: 'Pull one of the pale beads and the whole plane changes with it. Tap a creature to make it stand up or lie down. Then ask the same floor about numbers, and about machines.',
+  hint: 'One place in the floor is empty. Has anybody asked it whether it minds?',
   why: [
     'Only the gold creature was designed. Nobody drew the rose one. It is the shape of the places where the gold one is not.',
     'Draw a thing and you draw two things: the figure, and the ground around it. Usually the ground is a leftover that nobody would hang on a wall. In a tiling like this one, the leftover is somebody too. Hofstadter calls such a figure recursive: its ground is a figure in its own right.',

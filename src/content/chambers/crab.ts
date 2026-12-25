@@ -4,6 +4,7 @@ export default {
   wonder: 'Two crabs walk one ribbon in opposite directions, playing one tune. Watch the brass one until it comes back underneath.',
   seen: 'A great paper ribbon hangs in a dark sea, bent into a ring with one half twist. Bach’s notes stand up from it as raised blocks, and light as two clockwork crabs, one brass and one green with age, walk over them in opposite directions. Clusters of sponges stand like organ pipes on either side. In the middle a giant clam holds a glass pearl with another place inside it. Whatever floats on the right rises. Its mirror image on the left sinks.',
   play: 'Press Play and hear both crabs at once. Tap any note. Then cut the ribbon, and join it again with and without the twist.',
+  hint: 'Ride with the brass crab, and do not get off until it has truly come home. Once round is not enough.',
   why: [
     'There is only one tune here. The brass crab reads it from the front, the green crab reads it from the end, and at every moment the two fit.',
     'That is a crab canon. Bach wrote this one in 1747 for the King of Prussia. He wrote down a single line and left the players to discover that it is also its own companion.',

@@ -4,6 +4,7 @@ export default {
   wonder: 'Above the water, sentences. Below it, the same sentences as numbers. One of them is about to notice that it is talking about itself.',
   seen: 'Great toothed rings stand upright in still black water, one inside another, turning in slow ticks. Above the water their faces are engraved with the signs of arithmetic in pale gold. As each sign sinks below the surface it turns into three blue digits. In the middle a sentence stands on the water, sign by sign, and its reflection is its number. A bright globe hangs over it like a sun, with another place inside.',
   play: 'Build it yourself, in five steps. Whatever you do above the water, watch what the reflection does.',
+  hint: 'Take G on trust as a new rule. There is another G. Do it again, and keep on until you see where it is going.',
   why: [
     'Give every sign three digits of its own, and each sentence becomes one long number. Nothing is lost, because the number can be read back. Whatever you do to the sentence, some sum does to the number.',
     'These sentences are about numbers. Now they are numbers too. So a sentence can talk about sentences, and with care one can be made to talk about itself.',

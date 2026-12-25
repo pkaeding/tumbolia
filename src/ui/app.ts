@@ -122,13 +122,17 @@ export class App {
   }
   private words(c: Chamber): Node[] {
     switch (this.tab) {
-      case 'play': return [h('p', {}, c.play), this.theatre.here?.controls?.() ?? ''].map((x) => (typeof x === 'string' ? document.createTextNode(x) : x));
+      case 'play': return [h('p', {}, c.play), this.theatre.here?.controls?.() ?? '', c.hint ? this.hidden(c, c.hint) : ''].map((x) => (typeof x === 'string' ? document.createTextNode(x) : x));
       case 'why': return [...text(c.why), h('p', { class: 'ask' }, c.ask)];
       case 'dig': return [...text(c.dig), h('h2', {}, 'Where to go next'), h('ul', {}, ...c.sources.map((s) => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.title) : s.title)))];
       case 'talk': return [h('h2', {}, c.dialogue.title), h('dl', {}, ...c.dialogue.lines.flatMap((l) => [h('dt', {}, l.who), h('dd', {}, l.says)])),
         h('details', {}, h('summary', {}, 'What was that dialogue doing?'), h('p', {}, c.dialogue.trick))];
       default: return [];
     }
+  }
+  /** What is still hidden here, for whoever wants a nudge. */
+  private hidden(c: Chamber, hint: string) {
+    return read().found.includes(c.id) ? h('p', { class: 'hidden-here' }, '✦ You found what was hidden here.') : h('details', { class: 'hidden-here', ontoggle: (e) => (e.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest' }) }, h('summary', {}, 'Something is hidden here. A hint?'), h('p', {}, hint));
   }
   private hush = 0;
   /** `keep` holds the floor: nothing said in the meantime replaces it. */
@@ -142,6 +146,7 @@ export class App {
     if (read().found.includes(id)) return;
     const k = write((x) => { x.found.push(id); }), last = id !== 'tumbolia' && secrets(k) === CHAMBERS.length;
     this.say(last ? `${what} And that was the last of the eleven. Look at the map: something has been left for you.` : what, last ? 14000 : 9000, true);
+    this.panel.querySelector('.hidden-here')?.replaceWith(this.hidden(this.chamber, ''));
   }
   letGo(what: string) { write((k) => { k.lost.push({ what, from: this.chamber.id }); }); }
   to(i: number) { this.theatre.go(towards(this.theatre.depth, i, CHAMBERS.length)); }

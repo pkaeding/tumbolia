@@ -4,6 +4,7 @@ export default {
   wonder: 'Everyone on this stair is going up. Follow one of them with your eye until they pass the place where you started.',
   seen: 'A square stair of twelve pale steps floats on tall towers, seen from above. Small hooded figures climb it without end. Slender red-capped towers fade into cream paper all round. A glass ball hangs over the courtyard, with another place inside it.',
   play: 'Tap a step to hear its note. Press Climb and listen for the moment when the tune comes back down. Then drag the picture sideways.',
+  hint: 'Is the stair still joined up if you do not stand where you were told to? Drag, and walk round it.',
   why: [
     'Every step is higher than the last, and every note is higher than the last. After twelve of them you are where you began.',
     'The eye and the ear are being fooled in the same way. Each only compares neighbours: this step with the next step, this note with the next note. Every comparison is honest. It is only the whole that cannot be true.',

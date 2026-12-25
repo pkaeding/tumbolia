@@ -25,6 +25,8 @@ export interface Chamber {
   seen: string;
   /** What to do with your hands. */
   play: string;
+  /** A nudge towards the chamber's secret, for whoever asks. It should make you want to try something, not tell you the answer. */
+  hint?: string;
   why: Text;
   dig: Text;
   dialogue: Dialogue;

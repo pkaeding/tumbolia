@@ -4,6 +4,7 @@ export default {
   wonder: 'Every tree here was told one short rule, and the rule mentions itself. Touch a branch and step into it. You will find the wood you left.',
   seen: 'Dawn in a wood. Two tall trees stand like a gate, each the mirror of the other, with a number on every fork. Between them, behind a ragged ridge, a colossal butterfly rises over the horizon. Its wings are teal and orange glass, divided by pale veins, and the pattern of the whole wing is there again in its corners, smaller and smaller. A sapling holds up a glass ball with another place inside it.',
   play: 'Touch a number to see how it found its branch. Then go into something: a branch, the butterfly, or a story by the fire. Each opens inside the last, and the music leaves home with you. Come back out one at a time.',
+  hint: 'There are three kinds of thing to go into here. Be inside all three at once, and then leave nothing open.',
   why: [
     'The rule for the tall trees is this. To place a number, take one off it, ask the rule about that, ask the rule about the answer, and take the result away from the number you began with. The rule asks itself for help, twice, and never goes round in circles, because each time it asks about something smaller.',
     'Hofstadter calls that recursion: a thing defined in terms of simpler versions of itself. What grows from it is a tree whose every fork carries the whole tree again.',

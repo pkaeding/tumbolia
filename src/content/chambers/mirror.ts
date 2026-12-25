@@ -4,6 +4,7 @@ export default {
   wonder: 'The glass shows what an eye sees when it looks at the glass. Look for the end of the corridor.',
   seen: 'A dark red theatre. On its stage stands a great round looking glass in a golden frame set with lamps, and in the glass is the same frame, smaller, and in that one another, turning as they go in. At the very centre one golden arm holds a glass ball with a pale stair inside it. On either side stands a tall wooden puppet in a pointed hat. Each holds up a cross of wood, and from it strings run over wheels and down to the other. More puppets hang in the distance.',
   play: 'Strike the glass and see what it does. Choose another way of looking. Then touch one of the puppets.',
+  hint: 'Under Play there is a part about you. Read it slowly.',
   why: [
     'Nobody drew the shapes in the glass. You will not find them in the frame, the eye or the glass. Strike the picture and it puts itself back. It is a pattern, and it is made of nothing but looking.',
     'The two puppets are each worked by the other. Ask who began it, and you go round and round. The rules on the frame are the same: each one changes the next, and the last changes the first. Hofstadter calls this a tangled hierarchy: a ladder of levels whose bottom rung turns out to be its top.',

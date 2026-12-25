@@ -4,6 +4,7 @@ export default {
   wonder: 'Build a machine that can play any record. Somebody will then cut the one record it cannot survive.',
   seen: 'A towering phonograph stands on a round stage in the dark, its great fluted horn open like a flower towards you, with a glass ball hanging in its throat. Shelves of goblets and decanters curve round it on both sides. Down the aisle behind it stand more phonographs, one after another, until the dark takes them. At its side a red machine cuts new records. When the wrong one plays, the phonograph shakes, reddens and flies apart, and slowly comes together again.',
   play: 'Build your player with the sliders. Then have a record cut for it, and stand back. Try the felt. Try the escape artist. Then look at who is doing the cutting.',
+  hint: 'The Cutter can break any player. Whose record has nobody thought to ask it for?',
   why: [
     'Everything that can shake has tones it shakes to most. Hold one of those tones and the shaking grows. The Cutter tries every tone on your player, finds the worst, and cuts it into a groove.',
     'A better player does not escape. The more truly it plays, the more truly it plays the tone that destroys it. A muffled player survives, because it never plays that record at all, only something duller.',

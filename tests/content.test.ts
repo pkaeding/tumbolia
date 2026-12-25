@@ -16,6 +16,7 @@ describe.each(CHAMBERS.map((c) => [c.id, c] as const))('%s', (id, c) => {
     expect(c.dialogue.lines.length).toBeGreaterThanOrEqual(6); expect(c.dialogue.trick).toBeTruthy(); expect(c.seen.length).toBeGreaterThan(80);
     expect(c.sources.length).toBeGreaterThanOrEqual(2); expect(c.ask).toMatch(/\?/); expect(c.wonder.length).toBeLessThan(190);
   });
+  it('has a hint that does not give the game away', () => { expect(c.hint!.length).toBeGreaterThan(40); expect(c.hint!.length).toBeLessThan(170); });
   it('keeps its links https', () => c.sources.forEach((s) => s.url && expect(s.url).toMatch(/^https:/)));
   it('has inks that can be read', () => { expect(contrast(c.plate.paper, c.plate.ink)).toBeGreaterThan(7); expect(contrast('#14100c', c.plate.accent)).toBeGreaterThan(4.5); expect(c.plate.dark).toBe(light(c.plate.paper) < light(c.plate.ink)); });
   it('keeps its seed inside and the visitor outside the seed', () => {

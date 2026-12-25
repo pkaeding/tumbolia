@@ -4,6 +4,7 @@ export default {
   wonder: 'Something out there is looking at you, and it is made of ants. Not one of them knows it is there.',
   seen: 'Golden dunes seen from high above, with an ant hill in the middle and a glass ball resting in its mouth. Thousands of dark ants stream over the sand. Together their trails draw a huge eye, with lids and lashes, and the hill is its pupil. When the colony is asked a question the ants wander into new shapes, and spell a word.',
   play: 'Ask the colony something and wait for the sand to answer. Tap the ants to scatter them. Then slide down from the colony to one ant, and look for the message.',
+  hint: 'The colony has something to say when it is not being asked. Look at all of it from far off, leave it alone, and wait.',
   why: [
     'Come close and there is no message. There are only ants, each turning towards whatever smells stronger. Go back up and there is a word, plain as day. You did not change the ants. You changed the level you were reading at.',
     'Take away a third of them and the word stays. Swap which patch of sand smells of what, and the word is gone, though every ant is alive and doing just what it did before. So the message is not in the ants. It is in how they are arranged, and in the scents that arrange them.',

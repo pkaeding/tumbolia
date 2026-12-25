@@ -4,6 +4,7 @@ export default {
   wonder: 'Everything on this tree grew from two letters and four rules. One plinth is still empty. Can you grow what belongs on it?',
   seen: 'A great tree with a plaited trunk stands in a round walled garden. Its branches carry rose and gold fruit, and each fruit bears a string of the letters M, I and U. Round it lie three beds: one of rose flowers, one of gold, and one of bare raked gravel, where an empty marble plinth is labelled MU. A glass globe hangs from the lowest bough with another place inside it.',
   play: 'Tap a fruit and it bears every string the rules allow. Or choose one rule at a time here. The plinth is waiting for MU.',
+  hint: 'You could go on looking for MU for ever. What could you say instead?',
   why: [
     'There is one string to begin with, MI, and four rules. A last I may take a U after it. Whatever follows M may be doubled. Three I’s in a row may turn into a U. Two U’s in a row may be dropped. Everything on the tree was made that way and no other.',
     'So can you make MU? From inside the garden there is only one way to answer, which is to try. Every try gives you another string, and every string offers more tries. If the answer is no, you will never be told so. You will only go on not finding it.',
