@@ -62,10 +62,10 @@ export const domeMaterial = (p: Plate) => new THREE.ShaderMaterial({
     varying vec3 vDir; uniform vec3 uPaper, uInk; uniform float uDark;
     void main(){
       vec3 d = normalize(vDir); float up = asin(clamp(d.y, -1.0, 1.0));
-      float cover = uDark > 0.5 ? 0.16 * smoothstep(0.7, -0.35, abs(up)) : 0.05 + 0.3 * smoothstep(0.1, 1.4, up) + 0.22 * smoothstep(-0.2, -1.4, up);
+      float cover = uDark > 0.5 ? 0.12 * smoothstep(0.7, -0.35, abs(up)) : 0.05 + 0.3 * smoothstep(0.1, 1.4, up) + 0.22 * smoothstep(-0.2, -1.4, up);
       float c = up * 58.0, w = fwidth(c), tri = abs(fract(c) - 0.5) * 2.0;
       float line = smoothstep(1.0 - cover - w, 1.0 - cover + w, tri) * (1.0 - smoothstep(0.4, 1.0, w));
-      gl_FragColor = vec4(mix(uPaper, uInk, line * (uDark > 0.5 ? 0.22 : 0.3)), 0.0);
+      gl_FragColor = vec4(mix(uPaper, uInk, line * (uDark > 0.5 ? 0.15 : 0.3)), 0.0);
     }`,
 });
 

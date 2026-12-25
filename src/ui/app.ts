@@ -108,6 +108,7 @@ export class App {
   private lapsShown = 0;
 
   open(tab: Tab | null) {
+    if ((this.tab === 'play') !== (tab === 'play')) this.theatre?.here?.playing?.(tab === 'play');
     this.tab = tab;
     for (const b of this.tabs.children) b.setAttribute('aria-expanded', String((b as HTMLElement).dataset.tab === tab));
     this.panel.hidden = tab === null;

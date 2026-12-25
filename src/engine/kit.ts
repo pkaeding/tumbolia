@@ -44,6 +44,8 @@ export interface Live {
   update?(dt: number, t: number, here: boolean): void;
   /** Controls for the panel, made with src/ui/dom.ts. Built each time the panel opens. */
   controls?(): HTMLElement;
+  /** The Play panel was opened or closed. */
+  playing?(open: boolean): void;
   /** Called when the visitor leaves: stop sounds and timers. */
   leave?(): void;
 }
