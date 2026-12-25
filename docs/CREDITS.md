@@ -13,3 +13,7 @@
   - his [portrait](https://commons.wikimedia.org/wiki/File:Maurits_Cornelis_Escher.jpg), Hans Peters for Anefo, 1971, CC0
   - two [stamps](https://commons.wikimedia.org/wiki/File:Postzegel_NL_nr542-543.jpg) he designed for the Dutch post office, 1949, marked public domain
 - **Bach's [portrait](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg)**: Elias Gottlob Haussmann, public domain, from Wikimedia Commons, re-cut the same way.
+- **M. C. Escher**: named only. His works are in copyright and are not reproduced.
+- **Edmund Harriss**, "Collatz Seaweed": the way of drawing all the wondrous flights as one plant. Geometry and code here are ours.
+- **David Barina**, "Improved verification limit for the convergence of the Collatz conjecture", *Journal of Supercomputing* 81 (2025): checked to 2^71.
+- **Salvador Lucas**, "The origins of the halting problem" (2021): who first asked it, and in what words.
