@@ -38,6 +38,13 @@ test('keys: map, hide, further in', async ({ page }) => {
   await page.keyboard.press('i'); await page.waitForFunction(() => window.tumbolia.where().u > 0.5, null, { timeout: 60_000 });
 });
 
+test('the page about it opens, passes the accessibility check and closes', async ({ page }) => {
+  await visit(page, 'rising'); await page.getByRole('button', { name: 'About this place' }).click();
+  await expect(page.getByRole('heading', { name: 'Three strands' })).toBeVisible(); await page.addScriptTag({ path: axe });
+  expect(await page.evaluate(async () => (await (window as unknown as { axe: { run(): Promise<{ violations: { id: string }[] }> } }).axe.run()).violations.map((v) => v.id))).toEqual([]);
+  await page.keyboard.press('Escape'); await expect(page.getByRole('heading', { name: 'Three strands' })).toHaveCount(0);
+});
+
 for (const phone of [false, true]) test(`every layer passes an accessibility check${phone ? ' on a phone' : ''}`, async ({ page }) => {
   if (phone) await page.setViewportSize({ width: 390, height: 844 });
   await visit(page, 'rising'); await page.addScriptTag({ path: axe });

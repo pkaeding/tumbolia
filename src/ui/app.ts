@@ -4,6 +4,7 @@ import { TUMBOLIA } from '../content/tumbolia';
 import type { Chamber } from '../content/types';
 import { HOME, split, towards } from '../engine/journey';
 import type { Theatre } from '../engine/theatre';
+import { about } from './about';
 import { h } from './dom';
 import { read, write } from './lost';
 import { map } from './map';
@@ -30,7 +31,8 @@ export class App {
   private bar = h('nav', { class: 'bar', 'aria-label': 'Travel' },
     h('button', { type: 'button', class: 'in', onclick: () => this.theatre.inward() }, 'Further in'),
     h('button', { type: 'button', class: 'out', onclick: () => (this.theatre.away ? this.theatre.slip(false) : this.theatre.outward()) }, 'Back out'),
-    h('button', { type: 'button', class: 'mapper', onclick: () => this.map() }, 'Map'), this.soundButton);
+    h('button', { type: 'button', class: 'mapper', onclick: () => this.map() }, 'Map'), this.soundButton,
+    h('button', { type: 'button', class: 'who', 'aria-label': 'About this place', onclick: () => { const d = about(() => d.remove()); this.root.append(d); d.showModal(); } }, '?'));
   private toastTimer = 0;
 
   constructor(private root: HTMLElement, private canvas: HTMLCanvasElement, private sound: Sound) {
@@ -46,9 +48,9 @@ export class App {
     if (welcome) this.welcome();
   }
   private welcome() {
-    document.body.classList.add('hushed');
+    document.body.classList.add('hushed'); this.theatre.aside(innerWidth > 820 ? 0.2 : 0, innerWidth > 820 ? 0 : 0.2);
     const go = (on: boolean) => { this.sounds(on); if (on) this.sound.wake(); gate.close(); };
-    const gate = h('dialog', { class: 'gate', 'aria-labelledby': 'gate-title', onclose: () => { document.body.classList.remove('hushed'); gate.remove(); this.canvas.focus({ preventScroll: true }); } },
+    const gate = h('dialog', { class: 'gate', 'aria-labelledby': 'gate-title', onclose: () => { document.body.classList.remove('hushed'); gate.remove(); this.open(null); this.canvas.focus({ preventScroll: true }); } },
       h('h2', { id: 'gate-title' }, 'Tumbolia'),
       h('p', {}, 'Where do hiccups go when they stop? Where is a flame once you blow it out?'),
       h('p', {}, 'Scroll or pinch to go further in. Drag to look around. Touch whatever looks as if it wants to be touched.'),
