@@ -17,3 +17,10 @@ test('someone who has let nothing go is left where they are', async ({ page }) =
   await page.waitForTimeout(6000); await expect(page.locator('body.drifting')).toHaveCount(0);
   await page.keyboard.press('m'); await expect(page.getByRole('button', { name: 'Tumbolia' })).toHaveCount(0); fine();
 });
+test('whoever has found all eleven secrets is given the block, and it says who it is for', async ({ page }) => {
+  const all = ['rising', 'crab', 'mu', 'figure', 'recursion', 'record', 'ants', 'typo', 'halting', 'godel', 'mirror'];
+  await page.addInitScript((found) => localStorage.setItem('tumbolia', JSON.stringify({ been: found, found, lost: [], tumbolia: false })), all);
+  const { fine } = await visit(page, 'rising'); await page.keyboard.press('m'); await expect(page.locator('.map')).toContainText('every secret'); await page.getByRole('button', { name: 'Tumbolia' }).click();
+  await expect(page.getByRole('heading', { name: 'Tumbolia' })).toBeVisible({ timeout: 60_000 }); await tab(page, 'play'); await toy(page, 'still').click();
+  await expect(page.locator('.toast')).toContainText('A Y, an O and a U', { timeout: 60_000 }); await expect(toy(page, 'still')).toHaveText('Let it turn'); await page.screenshot({ path: 'screenshots/block.png' }); fine();
+});

@@ -6,7 +6,7 @@ import { HOME, split, towards } from '../engine/journey';
 import type { Theatre } from '../engine/theatre';
 import { about } from './about';
 import { h } from './dom';
-import { read, write } from './lost';
+import { read, write, secrets } from './lost';
 import { map } from './map';
 import { link, parse } from './route';
 
@@ -140,7 +140,8 @@ export class App {
   }
   secret(what: string, id: string) {
     if (read().found.includes(id)) return;
-    write((k) => { k.found.push(id); }); this.say(what, 9000, true);
+    const k = write((x) => { x.found.push(id); }), last = id !== 'tumbolia' && secrets(k) === CHAMBERS.length;
+    this.say(last ? `${what} And that was the last of the eleven. Look at the map: something has been left for you.` : what, last ? 14000 : 9000, true);
   }
   letGo(what: string) { write((k) => { k.lost.push({ what, from: this.chamber.id }); }); }
   to(i: number) { this.theatre.go(towards(this.theatre.depth, i, CHAMBERS.length)); }

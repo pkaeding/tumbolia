@@ -3,7 +3,8 @@ import { CHAMBERS } from '../../content/order';
 import { flat } from '../../engine/ink';
 import type { Build } from '../../engine/kit';
 import { button, h, readout } from '../../ui/dom';
-import { read, write } from '../../ui/lost';
+import { read, secrets, write } from '../../ui/lost';
+import { block } from './block';
 
 /** What the bulbs that are nobody's remember. */
 const OTHERS = ['the smell of a house you no longer live in', 'the word that was on the tip of a tongue', 'a yawn, stifled', 'the other glove', 'an echo', 'Tuesday',
@@ -39,6 +40,14 @@ export const build: Build = (kit) => {
   const blow = () => { if (!lit) return; lit = false; gone = 0.001; flown.visible = true; kit.sound.tick(0.05, 500); kit.secret('You blew out a candle in Tumbolia. The flame did not have far to go.'); };
   for (const o of [wax, dish, light]) kit.tap(o, blow);
 
+  // For whoever has found everything.
+  let gift: ReturnType<typeof block> | null = null; const VIEW = { focus: [-0.6, 0.2, -0.6] as const, yaw: 0.72, pitch: 0.6, dist: 19 };
+  function offer() { if (gift || secrets(read()) < CHAMBERS.length) return; gift = block(kit); candle.position.set(9, -0.5, -4); candle.scale.setScalar(0.7);
+    // Clear the air in front of the walls.
+    m.makeScale(0, 0, 0); for (let i = 0; i < n; i++) if (spot(i).length() < 17) { glass.setMatrixAt(i, m); caps.setMatrixAt(i, m); } glass.instanceMatrix.needsUpdate = caps.instanceMatrix.needsUpdate = true;
+    flames.forEach((f) => f.position.setLength(Math.max(11, f.position.length()))); }
+  offer();
+
   // Yours.
   interface Mine { g: THREE.Group; glass: THREE.Mesh; glow: THREE.Mesh; what: string; from: string; on: number; a: number }
   const mine: Mine[] = []; const told = readout('told');
@@ -47,7 +56,7 @@ export const build: Build = (kit) => {
   function gather() {
     for (const x of mine.splice(0)) whirl.remove(x.g);
     read().lost.slice(-26).reverse().forEach((l, i) => {
-      const g = new THREE.Group(), a = i * 2.39996 + 0.9, r = 5.4 + i * 0.28;
+      const g = new THREE.Group(), a = i * 2.39996 + 0.9, r = (gift ? 8 : 5.4) + i * 0.28;
       const body = kit.mesh(glassShape, kit.ink({ round: true, density: 6, color: '#3a3560' }), g); kit.mesh(capShape, kit.ink({ color: plate.accent, round: true, density: 8 }), g);
       const glow = new THREE.Mesh(wireShape, flat(plate.accent)); glow.position.y = 0.25; g.add(glow);
       g.position.set(Math.cos(a) * r, (i % 2 ? -1 : 1) * (2.9 + 1.6 * Math.abs(Math.sin(i * 1.9))), Math.sin(a) * r); g.rotation.set(i, i * 2, 0.5 * i); g.scale.setScalar(1.15); whirl.add(g);
@@ -61,7 +70,8 @@ export const build: Build = (kit) => {
   let old = read().lost.length;
   return {
     update(dt, t) {
-      const now = read; if (Math.floor(t) !== Math.floor(t - dt)) { const k = now().lost.length; if (k !== old) { old = k; gather(); } }
+      const now = read; if (Math.floor(t) !== Math.floor(t - dt)) { const k = now().lost.length; if (k !== old) { old = k; gather(); } if (!gift) { offer(); if (gift) gather(); } }
+      if (gift?.update(dt, t)) { [48, 60, 64, 67, 72].forEach((n, i) => kit.sound.pluck(n, kit.sound.now + i * 0.16, 2.4, 0.14, i / 4 - 0.5)); kit.say('A Y, an O and a U. Three shadows, and only one thing casting them. It took somebody to stand here and read it.'); }
       if (!kit.calm) {
         whirl.rotation.y += dt * 0.03; whirl.position.y = Math.sin(t * 0.2) * 0.4;
         flames.forEach((f, i) => { f.scale.set(0.8 + 0.06 * Math.sin(t * 5 + i), 0.8 + 0.12 * Math.sin(t * 3.1 + i * 2), 0.8); });
@@ -82,7 +92,8 @@ export const build: Build = (kit) => {
         write((k) => { k.lost.splice(i, 1); }); fill(); gather(); told.set('Gone. Even from here.');
       }))));
       fill();
-      return h('div', {}, button('blow', 'Blow out the candle', blow), told.el, h('h2', {}, 'What you let go'), list);
+      const still = gift && button('still', gift.still ? 'Let it turn' : 'Ask it to keep still', () => { gift!.hold(!gift!.still); still!.textContent = gift!.still ? 'Let it turn' : 'Ask it to keep still'; if (gift!.still) kit.look(innerWidth > 820 ? VIEW : { ...VIEW, focus: [-0.6, -1, -0.6], dist: 25 }); });
+      return h('div', {}, still && h('p', {}, 'You found all eleven secrets, so this block is yours. The walls show nothing but its shadows.'), still, button('blow', 'Blow out the candle', blow), told.el, h('h2', {}, 'What you let go'), list);
     },
   };
 };

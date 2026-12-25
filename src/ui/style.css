@@ -63,6 +63,7 @@ h3 { font: 400 1.5rem/1.1 Gloock, serif; margin: 0; }
 .ring li { position: absolute; translate: -50% -50%; left: calc(var(--x) * var(--r) * 1.25); top: calc(var(--y) * var(--r)); }
 .ring button { border: 0; width: 150px; display: grid; justify-items: center; gap: 4px; line-height: 1.15; padding: 4px; color: inherit; } .ring button:hover { background: none; text-decoration: underline; }
 .ring i { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 62% 58%, var(--accent) 0 22%, var(--paper) 23% 60%, var(--ink) 61%); }
+.ring i { position: relative; } .ring b { position: absolute; right: -11px; top: -9px; font-size: 1rem; font-style: normal; line-height: 1; }
 .ring button:not(.been) i { filter: saturate(.25) opacity(.6); } .ring [aria-current] { font-weight: 600; } .ring [aria-current] i { outline: 3px solid; outline-offset: 4px; }
 .map .close, .map .nowhere { position: relative; } .map .nowhere { border: 0; font-style: italic; text-decoration: underline; text-decoration-color: var(--accent); }
 .drifting .bar .in, .drifting .count { display: none; }
@@ -71,7 +72,7 @@ h3 { font: 400 1.5rem/1.1 Gloock, serif; margin: 0; }
   :root { font-size: 16px; }
   .card { left: 18px; right: 18px; width: auto; bottom: calc(74px + env(safe-area-inset-bottom)); max-height: 56dvh; } .card h1 { font-size: 2rem; } .card .wonder { font-size: 1.02rem; margin-bottom: .5em; } .card.open .wonder, .card.open .count { display: none; } .card.open h1 { font-size: 1.4rem; }
   .bar { left: 18px; right: 18px; bottom: calc(16px + env(safe-area-inset-bottom)); } .bar button { flex: 1; margin-left: -1.5px; padding: .3em; white-space: nowrap; font-size: .92rem; } .tabs button { flex: 1; padding: .3em; }
-  .ring { --r: min(37vw, 38vh); } .ring li { left: calc(var(--x) * var(--r)); } .ring li { top: calc(var(--y) * min(66vw, 41vh)); } .ring button { width: 92px; font-size: .82rem; } .ring i { width: 34px; height: 34px; } .map h2 { font-size: 1.45rem; } .map p { max-width: 11em; font-size: .9rem; }
+  .ring { --r: min(37vw, 38vh); } .ring li { left: calc(var(--tx) * var(--r)); } .ring li { top: calc(var(--ty) * min(74vw, 41vh)); } .ring button { width: 92px; font-size: .82rem; } .ring i { width: 34px; height: 34px; } .map h2 { font-size: 1.45rem; } .map p { max-width: 11em; font-size: .9rem; }
 }
 @media (max-height: 480px) and (min-width: 600px) { .card { width: 44vw; bottom: 16px; right: auto; max-height: calc(100dvh - 32px); } .card h1 { font-size: 1.5rem; } .card .wonder { font-size: .95rem; } .bar { left: auto; right: 16px; bottom: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
