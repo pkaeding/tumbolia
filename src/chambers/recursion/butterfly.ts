@@ -20,6 +20,8 @@ export class Butterfly {
     this.open(B.WHOLE);
   }
   get touchables() { return this.meshes; }
+  /** The butterfly to go into at x across this one. */
+  within(x: number) { return B.innerDrawable(this.window, x, this.lines); }
   get done() { return this.at >= this.todo.length; }
   private open(w: B.Window) {
     this.window = w; this.todo = B.lines(w, this.lines); this.list = []; this.at = 0; this.bands = this.longest = 0; this.goal = 1;
@@ -33,7 +35,7 @@ export class Butterfly {
     if (this.after && this.spread < 0.02) { const f = this.after; this.after = null; f(); }
     if (!this.done && !this.after) {
       const end = performance.now() + budget;
-      do { const k = this.order[this.at++]!, [p, q] = this.todo[k]!; if (B.work(this.window, p, q) < 120_000) { const r = B.row(this.window, p, q); this.list.push({ r, k }); this.bands += r.edges.length / 2; this.longest = Math.max(this.longest, q); } } while (!this.done && performance.now() < end);
+      do { const k = this.order[this.at++]!, [p, q] = this.todo[k]!; if (B.work(this.window, p, q) < B.TOO_MUCH) { const r = B.row(this.window, p, q); this.list.push({ r, k }); this.bands += r.edges.length / 2; this.longest = Math.max(this.longest, q); } } while (!this.done && performance.now() < end);
       this.dirty = true;
     }
     if (this.dirty && (this.done || this.list.length > this.built * 1.25 + 12 || this.list.length < this.built)) { this.draw(); this.dirty = false; this.built = this.done ? -1 : this.list.length; }

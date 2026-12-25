@@ -111,6 +111,18 @@ export function row(w: Window, p: number, q: number): Row {
 }
 /** Roughly how much work a line is. */
 export const work = (w: Window, p: number, q: number) => q * (w.rim ? unsqueezed(w, p, q)[1] : q / 4);
+/** Lines that cost more than this are left out. */
+export const TOO_MUCH = 120_000;
+/** How much of a butterfly can be drawn, from 0 to 1. */
+export const drawable = (w: Window, rows: number) => lines(w, rows).filter(([p, q]) => work(w, p, q) < TOO_MUCH).length / rows;
+/** The smaller butterfly at x or, if its fractions are too long to solve, the nearest one outwards that will still look like one. */
+export function innerDrawable(w: Window, x: number, rows: number, need = 0.95): Window {
+  const side = x > 0.5 ? 1 : 0, y = side ? 1 - x : x; let best = inner(w, x), most = drawable(best, rows);
+  for (let k = Math.min(6, Math.floor(Math.min(0.4999, y) / (1 - 2 * Math.min(0.4999, y)))) - 1; k >= 0 && most < need; k--) {
+    const at = (k + 0.5) / (2 * k + 2), next = inner(w, side ? 1 - at : at), d = drawable(next, rows); if (d > most) { best = next; most = d; }
+  }
+  return best;
+}
 /** The fluxes to draw so that `rows` lines cover the window evenly, each the simplest there is in its place. */
 export function lines(w: Window, rows: number): Flux[] {
   const a = value(w.from), s = (value(w.to) - a) / rows;

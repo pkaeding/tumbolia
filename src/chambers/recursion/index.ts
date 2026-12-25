@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Q } from '../../core/sequences';
-import { inner, middle, type Window } from '../../core/spectrum';
+import { middle, type Window } from '../../core/spectrum';
 import * as W from '../../core/wood';
 import { flat } from '../../engine/ink';
 import type { Build } from '../../engine/kit';
@@ -96,7 +96,7 @@ export const build: Build = (kit) => {
     if (!may(kind)) return;
     const from = stack.key; was.push({ root, window: wings.window, story }); stack.push(kind); leaveFor(from, stack.key);
     if (kind === 'branch') { const n = target(); trip = { m: n.m, t: 0, way: 1, next: n.n, up: n.level }; told = `You step into the branch at ${n.n}. It is the whole tree again.`; chosen = 0; }
-    else if (kind === 'butterfly') { const w = inner(wings.window, x), [p, qq] = middle(w); wings.become(w, kit.calm); told = `A smaller butterfly, between the fluxes ${w.from.join('/')} and ${w.to.join('/')}. Its middle is ${p}/${qq}. The equation is being solved again.`; }
+    else if (kind === 'butterfly') { const w = wings.within(x), [p, qq] = middle(w); wings.become(w, kit.calm); told = `A smaller butterfly, between the fluxes ${w.from.join('/')} and ${w.to.join('/')}. Its middle is ${p}/${qq}. The equation is being solved again.`; }
     else { told = STORIES[story]!.open; story++; }
     if (kit.calm && trip) arrive(); kit.say(told); refresh?.();
   }
