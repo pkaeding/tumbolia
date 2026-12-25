@@ -16,6 +16,7 @@ export default {
     'Backwards is hard. The first half of this line is slow, being the King’s own theme. The second half is quick. Played against its reversal, the quick half of one covers the slow half of the other, then they change places. The two crabs meet in the middle, between bars nine and ten.',
     'In the original print the line has a second clef at its far end, facing backwards. That was the hint, and players were left to take it.',
     'The bars on the ribbon are the real notes, 18 bars long, set on a treble stave with a flat a little low and a sharp a little high. The site checks that the walk round the twisted ribbon gives one part and then the other. The ribbon itself is not Bach’s idea. We printed the back so that the tune carries on through the join, and dyed the paper so that its two colours meet only when the twist is in.',
+    'A fair objection, which the mathematician Tony Phillips has made to a well-known film of this canon: a tune printed on both faces of a twisted ribbon is really written on a path twice as long as the ribbon, and that path is an ordinary loop with no twist in it. So the ribbon is a good way to see the canon. It is not hidden inside it.',
     'Crabs walk in the cell as well. The two strands of DNA are read in opposite directions, so a stretch can match its own partner:',
     '> GAATTC  read forwards on one strand',
     '> GAATTC  read forwards on the other',
@@ -48,7 +49,8 @@ export default {
   sources: [
     { title: 'Gödel, Escher, Bach: the dialogue Crab Canon' },
     { title: 'J. S. Bach, Musikalisches Opfer, BWV 1079 (1747), Canon 1 a 2', url: 'https://imslp.org/wiki/Musikalisches_Opfer,_BWV_1079_(Bach,_Johann_Sebastian)' },
-    { title: 'Jos Leys, Crab Canon on a Möbius Strip (film, 2009)' },
+    { title: 'Jos Leys and Xantox, Crab Canon on a Möbius Strip (film)', url: 'https://www.openculture.com/2013/02/the_genius_of_js_bachs_crab_canon_visualized_on_a_mobius_strip.html' },
+    { title: 'Tony Phillips on canons and Möbius strips, American Mathematical Society Feature Column, October 2016', url: 'https://ams.org/samplings/feature-column/fc-2016-10' },
   ],
   plate: { paper: '#0d2b33', ink: '#f2dfb8', accent: '#ff7a4d', second: '#6fc3b8', dark: true },
   seed: [0, 0.9, 0], seedRadius: 1,

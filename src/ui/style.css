@@ -28,6 +28,7 @@ button:disabled { opacity: .45; cursor: default; }
 .panel .ask { font-style: italic; border-top: 1.5px solid var(--ink); padding-top: .7em; }
 .panel dl { margin: 0 0 1em; } .panel dt { font-weight: 600; } .panel dd { margin: 0 0 .7em; }
 .panel textarea, .panel input[type=text] { width: 100%; background: transparent; border: 1.5px solid var(--ink); padding: .5em; font-family: 'Courier Prime', monospace; }
+.panel canvas { max-width: 100%; height: auto; } .panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .panel button { margin: 0 .3em .5em 0; } summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-decoration-color: var(--accent); }
 .slider { display: grid; grid-template-columns: 1fr auto; margin-bottom: .8em; } .slider input { grid-column: 1 / -1; width: 100%; height: 32px; accent-color: var(--accent); }
 .choice { border: 0; padding: 0; margin: 0 0 .8em; display: flex; flex-wrap: wrap; } .choice legend { padding: 0; }

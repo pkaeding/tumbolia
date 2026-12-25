@@ -54,7 +54,7 @@ export default {
     { title: 'Gödel, Escher, Bach, chapter XIII: BlooP and FlooP and GlooP; and the dialogue Aria with Diverse Variations, on wondrous numbers' },
     { title: 'A. M. Turing, On Computable Numbers, with an Application to the Entscheidungsproblem, Proceedings of the London Mathematical Society 42 (1936 to 1937)' },
     { title: 'S. Lucas, The origins of the halting problem, Journal of Logical and Algebraic Methods in Programming 121 (2021)' },
-    { title: 'Edmund Harriss, Collatz Seaweed', url: 'https://edmund.mathematicians.org.uk/projects/collatz-seaweed/' },
+    { title: 'Edmund Harriss, Collatz Seaweed' },
     { title: 'D. Barina, Improved verification limit for the convergence of the Collatz conjecture, Journal of Supercomputing 81 (2025)', url: 'https://link.springer.com/article/10.1007/s11227-025-07337-0' },
   ],
   plate: { paper: '#d7e1e8', ink: '#16242f', accent: '#ec6f33', second: '#3e8fa3', dark: false },
