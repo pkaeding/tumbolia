@@ -22,3 +22,5 @@
 - **Salvador Lucas**, "The origins of the halting problem" (2021): who first asked it, and in what words.
 - **Kurt Gödel** (1931), **J. Barkley Rosser** (1936) and **W. V. Quine**: the ideas of the chamber `godel`.
   Typographical Number Theory, its codons, and the words *arithmoquine* and *uncle* are Hofstadter's.
+- **Douglas R. Hofstadter**, *I Am a Strange Loop* (2007): the self as a loop, and video feedback as its picture.
+- **James P. Crutchfield**, "Space-Time Dynamics in Video Feedback", *Physica D* 10 (1984). The feedback here is our own.
