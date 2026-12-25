@@ -32,11 +32,5 @@ git config core.hooksPath .githooks   # once per clone: code commits need a prom
 - [prompts/](prompts): the prompts that produced the code ([method](https://jackdanger.com/promptlog/))
 
 ## Publishing
-`publish-gh-pages.yml` tests, builds and publishes each push to `main`. It has to be put
-in place by hand, once:
-
-```bash
-mkdir -p .github/workflows && git mv publish-gh-pages.yml .github/workflows/
-```
-
-Then choose **GitHub Actions** under Settings > Pages > Source.
+`.github/workflows/publish-gh-pages.yml` tests, builds and publishes each push to `main`.
+Once per repository: choose **GitHub Actions** under Settings > Pages > Source.
