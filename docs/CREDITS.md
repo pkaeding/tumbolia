@@ -24,3 +24,6 @@
   Typographical Number Theory, its codons, and the words *arithmoquine* and *uncle* are Hofstadter's.
 - **Douglas R. Hofstadter**, *I Am a Strange Loop* (2007): the self as a loop, and video feedback as its picture.
 - **James P. Crutchfield**, "Space-Time Dynamics in Video Feedback", *Physica D* 10 (1984). The feedback here is our own.
+- **D. Osadchy and J. E. Avron**, "Hofstadter butterfly as quantum phase diagram", *Journal of Mathematical Physics* 42 (2001):
+  colouring the butterfly's gaps by the whole number that belongs to each. The colours and code in the wood are ours.
+- **Indubala Satija**, *Butterfly in the Quantum World* (2016): which smaller butterflies lie between which fractions.
