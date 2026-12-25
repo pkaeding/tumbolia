@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createRequire } from 'node:module';
-import { differ, frames, leap, ready, tab, thumb, visit } from './helpers';
+import { differ, frames, leap, ready, tab, visit } from './helpers';
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
 test('the welcome lets you in, quietly if you like', async ({ page }) => {
@@ -24,11 +24,19 @@ test('a real flight inward crosses into the next chamber', async ({ page }) => {
   await page.waitForFunction((d) => window.tumbolia.where().depth > d + 0.999, from, { timeout: 120_000 });
 });
 
-test('crossing a skin cannot be seen', async ({ page }) => {
-  await visit(page, 'rising');
-  const at = async (u: number) => { await page.evaluate((x) => { const t = window.tumbolia.theatre; t.depth = t.goal = Math.floor(t.depth) + x; }, u); await frames(page, 8); return thumb(page); };
-  const before = await at(0.9999), after = await page.evaluate(() => { window.tumbolia.theatre.depth += 0.0002; window.tumbolia.theatre.goal = window.tumbolia.theatre.depth; }).then(() => frames(page, 8)).then(() => thumb(page));
-  expect(differ(before, after)).toBeLessThan(4);
+test('no crossing in the whole loop can be seen', async ({ page }) => {
+  await visit(page, 'rising'); await page.keyboard.press('m'); const n = await page.locator('.ring li').count(); await page.keyboard.press('Escape');
+  for (let i = 0; i < n; i++) {
+    // Stand at the skin until both sides are built, then look from each side with time stopped.
+    await page.evaluate((x) => { const t = window.tumbolia.theatre; t.depth = t.goal = x + 0.9999; }, i); await frames(page, 6);
+    await page.evaluate((x) => { const t = window.tumbolia.theatre; t.depth = t.goal = x + 1.0001; }, i);
+    await page.waitForFunction(() => window.tumbolia.theatre.ready, null, { timeout: 60_000 }); await frames(page, 3);
+    const [before, after] = await page.evaluate((x) => {
+      const t = window.tumbolia.theatre, c = document.createElement('canvas'); c.width = 32; c.height = 20; const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high';
+      return [0.9999, 1.0001].map((u) => { t.depth = t.goal = x + u; t.frame(0); t.frame(0); g.drawImage(document.querySelector<HTMLCanvasElement>('#stage')!, 0, 0, 32, 20); return [...g.getImageData(0, 0, 32, 20).data]; });
+    }, i) as [number[], number[]];
+    expect(differ(before, after), `crossing ${i + 1}`).toBeLessThan(2); expect(Math.max(...before) - Math.min(...before)).toBeGreaterThan(10);
+  }
 });
 
 test('keys: map, hide, further in', async ({ page }) => {
