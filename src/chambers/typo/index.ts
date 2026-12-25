@@ -3,7 +3,7 @@ import { history, spell, type History, type Snap, type Tile } from '../../core/t
 import { ACIDS, CODE, generation, isStrand, LAND, opposite, SELF_COPIERS, type Acid, type Base } from '../../core/typogenetics';
 import { copiesOf, Jar, JAR } from '../../core/soup';
 import type { Build } from '../../engine/kit';
-import { button, choice, h, readout, slider } from '../../ui/dom';
+import { button, choice, h, readout, slider, more } from '../../ui/dom';
 import { Hall, type Hung } from './hall';
 import { Machine } from './machine';
 import { BASES, GAP, tile, Tiles } from './tiles';
@@ -89,12 +89,12 @@ export const build: Build = (kit) => {
       const rest = pot.filter((_, i) => i !== a.on), chosen = pot[a.on]!;
       beats.push({ long: k ? 0.7 : 0.15, start: () => { others = rest.flat(); row(chosen, 0); rest.forEach((p, i) => row(p, -2.3 - i * 1.2)); } });
       beats.push({ long: 0.24 * a.enzyme.length + 0.2, start: () => { machine.build(a.enzyme); machine.show(0); machine.light(null, false); machine.group.visible = true; machine.group.position.x = footX = 0; lift = 1; }, tick: (v) => {
-        const i = Math.min(a.enzyme.length - 1, Math.floor(v * a.enzyme.length)), acid = a.enzyme[i]!; machine.show(i + 1); say.set(`${PAIR[acid]} is ${acid}: ${DOES[acid]}.`); if (!k) for (const q of [2 * i, 2 * i + 1]) { const p = sprites.get(q); if (p) p.hop = 1; } } });
-      beats.push({ long: 1.1, start: () => say.set(`It folds. Its nose points to ${machine.likes}.`), tick: (v) => machine.fold(v * v * (3 - 2 * v)) });
-      beats.push({ long: 0.8, start: () => { machine.fold(1); show(a.snaps[0]!, null); say.set(`It lands on the ${land} ${machine.likes}.`); } });
-      a.snaps.slice(1).forEach((s, i) => beats.push({ long: 0.62 + 0.09 * Math.abs(s.at - a.snaps[i]!.at), start: () => { machine.light(i, s.copying); show(s, a.snaps[i]!); say.set(`${s.acid}: ${DOES[s.acid!]}.${s.own[s.at] ? '' : ' It is off the end, and its work is done.'}`); } }));
+        const i = Math.min(a.enzyme.length - 1, Math.floor(v * a.enzyme.length)), acid = a.enzyme[i]!; machine.show(i + 1); say.set(`The letters ${PAIR[acid]} mean: ${DOES[acid]}.`); if (!k) for (const q of [2 * i, 2 * i + 1]) { const p = sprites.get(q); if (p) p.hop = 1; } } });
+      beats.push({ long: 1.1, start: () => say.set(`The parts fold up into a machine. This one likes to start at the letter ${machine.likes}.`), tick: (v) => machine.fold(v * v * (3 - 2 * v)) });
+      beats.push({ long: 0.8, start: () => { machine.fold(1); show(a.snaps[0]!, null); say.set(`So it begins at the ${land} ${machine.likes}.`); } });
+      a.snaps.slice(1).forEach((s, i) => beats.push({ long: 0.62 + 0.09 * Math.abs(s.at - a.snaps[i]!.at), start: () => { machine.light(i, s.copying); show(s, a.snaps[i]!); say.set(`Now it does this: ${DOES[s.acid!]}.${s.own[s.at] ? '' : ' It is off the end, and its work is done.'}`); } }));
       const after = [...pot.slice(0, a.on), ...a.pieces, ...pot.slice(a.on + 1)];
-      beats.push({ long: 1.3, start: () => { others = after.flat(); lift = 2; after.forEach((p, i) => row(p, -1.9 * i)); for (const id of [...sprites.keys()]) if (!others.some((t) => t.id === id)) sprites.delete(id); say.set(`The strands part. ${after.length === 1 ? 'One is' : `${after.length} are`} left.`); } });
+      beats.push({ long: 1.3, start: () => { others = after.flat(); lift = 2; after.forEach((p, i) => row(p, -1.9 * i)); for (const id of [...sprites.keys()]) if (!others.some((t) => t.id === id)) sprites.delete(id); say.set(`The rows come apart. ${after.length === 1 ? 'One is' : `${after.length} are`} left.`); } });
       pot = after;
     });
     const last = story.pot, text = strand, mine = by;
@@ -105,7 +105,7 @@ export const build: Build = (kit) => {
     pot.forEach((p, i) => { if (i !== stay && p.length) hall.hang(spell(p), at(p)); });
     const keep = stay < 0 ? null : pot[stay]!.map((t) => sprites.get(t.id)!); sprites.clear(); keep?.forEach((s, i) => sprites.set(i, s)); lay();
     const twins = words.filter((w) => w === text).length;
-    made.set(twins > 1 ? `${text} has made a copy of itself. ${twins} of them now, and ${hall.hanging.length} strands hang in the workshop.` : `Left behind: ${words.slice(0, 5).join(', ') || 'nothing'}.`);
+    made.set(twins > 1 ? `${text} has made a copy of itself. ${twins} of them now, and ${hall.hanging.length} hang in the workshop.` : `Left behind: ${words.slice(0, 5).join(', ') || 'nothing'}.`);
     if (twins > 1) [60, 64, 67, 72].forEach((m, i) => kit.sound.pluck(m, kit.sound.now + i * 0.09, 1.6, 0.12, i / 2 - 0.7));
     const child = SELF_COPIERS.find((c) => c.land === land && words.includes(c.strand));
     if (mine && twins < 2 && child) kit.secret('It cannot copy itself, and its child can. The fault was left behind in the parent.');
@@ -129,7 +129,7 @@ export const build: Build = (kit) => {
     kit.look({ focus: [0, 4.4, -3], yaw: kit.chamber.home.yaw, pitch: 0.2, dist: 33 });
   }
   function stopJar() { if (!jar) return; if (jar.strands.length) kit.letGo(`a jar of ${jar.strands.length} strands, still going`); jar = null; jarButton.textContent = 'Let them breed'; frame(); }
-  function count() { if (!jar) return; const n = jar.strands.length, k = jar.strands.filter((s) => s === COPIER).length; marks.push(k); tally.set(n ? `Turn ${jar.turn}: ${n} strands, ${k} of them spelled like the copier.` : `Turn ${jar.turn}: the jar is empty.`); draw(); }
+  function count() { if (!jar) return; const n = jar.strands.length, k = jar.strands.filter((s) => s === COPIER).length; marks.push(k); tally.set(n ? `Turn ${jar.turn}: ${n} rows of letters, and ${k} of them are the kind that copies itself.` : `Turn ${jar.turn}: the jar is empty.`); draw(); }
   function draw() { const c = graph.getContext('2d'); graph.hidden = !marks.length; if (!c || !marks.length) return; c.clearRect(0, 0, 330, 60); c.fillStyle = plate.ink; c.fillRect(0, 58, 330, 2); c.fillStyle = plate.accent; const w = Math.min(8, 330 / marks.length); marks.forEach((k, i) => c.fillRect(i * w, 58 - (k / hall.room) * 56, Math.max(1, w - 1), (k / hall.room) * 56)); }
   function turnJar(t: number) {
     if (!jar) return; jar.next(); const was = hung, used = new Set<number>();
@@ -144,7 +144,7 @@ export const build: Build = (kit) => {
   // --- what the panel shows ---
   const box = h('input', { type: 'text', 'data-toy': 'strand', 'aria-label': 'The strand, in the letters A, C, G and T', maxlength: MOST, spellcheck: 'false', autocomplete: 'off', value: strand, oninput: () => { const s = box.value.toUpperCase().replace(/[^ACGT]/g, ''); if (s !== box.value) box.value = s; if (s) change(s); } });
   const parts = readout('parts', '');
-  function machines() { const e = history(strand, land).acts.map((a) => a.enzyme.join(' ')); parts.set(e.length ? `It codes for ${e.length === 1 ? 'one machine' : `${e.length} machines`}: ${e.join(' / ')}` : 'It codes for no machine that can land on it.'); }
+  function machines() { const e = history(strand, land).acts.map((a) => a.enzyme.join(' ')); parts.set(e.length ? `These letters build ${e.length === 1 ? 'one machine' : `${e.length} machines`}, out of these parts: ${e.join(' / ')}` : 'These letters build no machine that can walk on them.'); }
 
   // At first there are eight strands, three generations from one.
   lay(true); { let pot: string[] = [strand]; for (let g = 0; g < 4; g++) pot = pot.flatMap((s) => generation(s, LAND[land])); pot.slice(1).forEach((s) => hall.hang(s, null)); }
@@ -183,18 +183,18 @@ export const build: Build = (kit) => {
       if (still > 0) { still--; hall.update(dt, kit.calm ? 0 : t); }
     },
     controls() {
-      const mode = choice('land', 'It lands on the', [['first', 'first letter it likes'], ['last', 'last']], land, (v) => { land = v; change(strand); });
-      const go = (c: (typeof SELF_COPIERS)[number]) => { land = c.land; (mode.querySelector(`input[value=${land}]`) as HTMLInputElement).checked = true; change(c.strand, 'Press Run, and count the strands.'); };
+      const mode = choice('land', 'The machine starts at the', [['first', 'first letter it likes'], ['last', 'last']], land, (v) => { land = v; change(strand); });
+      const go = (c: (typeof SELF_COPIERS)[number]) => { land = c.land; (mode.querySelector(`input[value=${land}]`) as HTMLInputElement).checked = true; change(c.strand, 'Now press Run.'); };
       draw(); box.value = strand;
-      return h('div', {}, box, parts.el,
-        button('run', 'Run', () => { auto = false; by = true; run(); }), button('step', 'Step', () => { auto = false; by = true; run(true); }),
+      return h('div', {}, box,
         button('copier', 'One that copies itself', () => go(SELF_COPIERS[strand === SELF_COPIERS[0].strand && land === 'last' ? 1 : 0])),
-        button('random', 'Any old strand', () => change(Array.from({ length: 12 + 2 * Math.floor(Math.random() * 5) }, () => 'ACGT'[Math.floor(Math.random() * 4)]).join(''))),
+        button('run', 'Run', () => { auto = false; by = true; run(); }), button('step', 'Step', () => { auto = false; by = true; run(true); }), say.el, made.el,
+        more('typo', 'Other ways to change the letters', parts.el, button('random', 'Any old strand', () => change(Array.from({ length: 12 + 2 * Math.floor(Math.random() * 5) }, () => 'ACGT'[Math.floor(Math.random() * 4)]).join(''))),
         button('longer', 'One letter more', () => change(`${strand}A`)), button('flip', 'Its other half', () => change(opposite(strand), opposite(strand) === strand ? 'Its other half is spelled just the same.' : 'This is what its partner would spell.')),
-        say.el, made.el, mode, slider('speed', 'Speed', { min: 0.5, max: 8, step: 0.5, value: speed, show: (v) => `${v}×` }, (v) => { speed = v; }),
-        choice('start', 'Fill the workshop from', [['one', 'four copiers'], ['blind', 'strands written blind'], ['both', 'blind strands and one copier']], start, (v) => { start = v; if (jar) openJar(); }),
-        slider('slip', 'Slips in a hundred letters', { min: 0, max: 5, step: 0.5, value: slip * 100, show: (v) => v.toFixed(1) }, (v) => { slip = v / 100; if (jar) jar.rules = { ...jar.rules, slip }; }),
-        jarButton, tally.el, graph);
+        mode, slider('speed', 'Speed', { min: 0.5, max: 8, step: 0.5, value: speed, show: (v) => `${v}×` }, (v) => { speed = v; })),
+        more('typo-jar', 'Let a whole crowd of them loose', h('p', {}, 'Some rows copy themselves and some don’t. Every turn, some fall apart. What is left after a while?'), choice('start', 'Begin with', [['one', 'four that copy themselves'], ['blind', 'random letters'], ['both', 'random letters, and one that copies itself']], start, (v) => { start = v; if (jar) openJar(); }),
+        slider('slip', 'Copying mistakes in a hundred letters', { min: 0, max: 5, step: 0.5, value: slip * 100, show: (v) => v.toFixed(1) }, (v) => { slip = v / 100; if (jar) jar.rules = { ...jar.rules, slip }; }),
+        jarButton, tally.el, graph));
     },
     playing(on) { open.on = on; frame(); },
     leave() { stopJar(); },

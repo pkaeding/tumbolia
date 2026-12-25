@@ -3,13 +3,18 @@ export default {
   id: 'rising', name: 'The stair that only climbs', strands: ['B', 'E'],
   wonder: 'Everyone on this stair is going up. Follow one of them with your eye until they pass the place where you started.',
   seen: 'A square stair of twelve pale steps floats on tall towers, seen from above. Small hooded figures climb it without end. Slender red-capped towers fade into cream paper all round. A glass ball hangs over the courtyard, with another place inside it.',
-  play: 'Tap a step to hear its note. Press Climb and listen for the moment when the tune comes back down. Then drag the picture sideways.',
+  idea: 'A stair and a tune can seem to climb for ever, if you only ever compare each step with the next one.',
+  play: [
+    'Press “Climb” and listen. Every note sounds higher than the one before it.',
+    'Wait for the moment when the tune drops back down to where it started. There isn’t one.',
+    'Press “Look from the side” to see what the stair is really doing.',
+  ],
   hint: 'Is the stair still joined up if you do not stand where you were told to? Drag, and walk round it.',
   why: [
-    'Every step is higher than the last, and every note is higher than the last. After twelve of them you are where you began.',
-    'The eye and the ear are being fooled in the same way. Each only compares neighbours: this step with the next step, this note with the next note. Every comparison is honest. It is only the whole that cannot be true.',
-    'Hofstadter calls this a strange loop: you keep moving in one direction through the levels of something, and find yourself back at the level you left.',
-    'Bach wrote a canon in the Musical Offering that ends one tone higher than it starts, so it can be joined to itself and played again, climbing. After six times round it has gone up an octave. On paper it rises for ever. Bach wrote in the margin that the King’s glory should do the same.',
+    'Walk up an ordinary stair and you end up higher. Walk up this one and after twelve steps you are back where you began, and you never once went down. The tune does the same.',
+    'Your eye and your ear fall for the same trick. They check each step only against the next, and every time the answer is “higher”. Nobody checks the whole journey. It is the whole that cannot be true.',
+    'Douglas Hofstadter, whose book this site is about, calls this a strange loop. You keep going up, or in, or on, and find yourself back at the start. This whole site is one. He thinks that you are one too, but that can wait.',
+    'Bach did it in 1747. One piece in his Musical Offering ends a little higher than it starts, so you can go straight round and play it again, climbing every time. Beside it he wrote a wish that the King’s glory would rise in the same way.',
   ],
   ask: 'When you walk round the whole loop, which step was the false one?',
   dig: [

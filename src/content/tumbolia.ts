@@ -4,7 +4,7 @@ export const TUMBOLIA: Chamber = {
   id: 'tumbolia', name: 'Tumbolia', strands: [],
   wonder: 'So this is where they go.',
   seen: 'A dusk without a floor. Hundreds of dead light bulbs turn slowly around a single lit candle, and among them float flames with no candles. Everything you have let go is here, each in a bulb of its own.',
-  play: 'Touch a dark bulb and it will remember for a moment. The larger ones are yours. When you are ready to be somewhere again, scroll, or press Back out.',
+  play: ['Touch a dark bulb and it will remember for a moment. The larger ones are yours. When you are ready to be somewhere again, scroll, or press Back out.'],
   why: [
     'You got here by stopping. Nothing on the way pointed to it, because it is not on the way.',
     'We say that a flame goes out, and that a hiccup goes away. Our words insist that whatever ends must have gone somewhere. Ask where, and the question turns to smoke. Hofstadter gave the nowhere they go to a name, and once a place has a name it is very hard not to picture it.',

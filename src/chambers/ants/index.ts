@@ -7,7 +7,7 @@ import { button, choice, h, readout, slider } from '../../ui/dom';
 import { AntInk, antShape } from './ant';
 import { footing, height } from './sand';
 
-const LEVELS = ['One ant', 'A team', 'The signals', 'A symbol', 'The colony'] as const;
+const LEVELS = ['One ant', 'A small team', 'The scent', 'The shapes', 'The whole colony'] as const;
 const ASK: readonly (readonly [Sign, string])[] = [['eye', 'Can you see me?'], ['WHOLE', 'What are you?'], ['ATOMS', 'What are your ants?'], ['YOU', 'Who is reading this?'], ['NOW', 'When did you decide that?'], ['face', 'Are you happy?']];
 const SAID: Record<Sign, string> = { eye: 'an eye', face: 'a face', WHOLE: '“WHOLE”', ATOMS: '“ATOMS”', YOU: '“YOU”', NOW: '“NOW”', IOU: '“I O U”' };
 const LONG = 0.44;
@@ -124,7 +124,7 @@ export const build: Build = (kit) => {
   }
   function read() {
     const r = ants.read(), pc = Math.round(r.score * 100);
-    line.set(r.sign ? `${ants.living} ants. The reader sees ${SAID[r.sign]}: ${pc} out of 100.` : `${ants.living} ants, all busy. The reader cannot make anything of them (${pc} out of 100).`);
+    line.set(r.sign ? `A computer that can see only the ${ants.living} ants reads this as ${SAID[r.sign]}. It is ${pc} per cent sure.` : `${ants.living} ants, all busy. A computer that can see only the ants cannot read them yet.`);
     if (!r.sign) talk = false;
     else if (!talk && r.sign === ants.sign) { talk = true; [57, 64, 69, 72].forEach((m, i) => kit.sound.pluck(m, kit.sound.now + i * 0.13, 1.4, 0.14, i / 3 - 0.5)); }
     if (r.sign === 'IOU' && muttered && ants.sign === 'IOU') { muttered = false; kit.secret('I O U. A message needs somebody far enough away to read it. Until you came, this was only ants.'); }
@@ -165,9 +165,9 @@ export const build: Build = (kit) => {
     controls() {
       const shuffle = button('scramble', ants.scrambled ? 'Put the smells back' : 'Shuffle the smells', () => { ants.scramble(!ants.scrambled); act(40); shuffle.textContent = ants.scrambled ? 'Put the smells back' : 'Shuffle the smells'; if (ants.scrambled) kit.letGo('a word the colony was in the middle of'); });
       return h('div', {},
-        (turned = dial()), state.el,
         choice('ask', 'Ask the colony', ASK, ants.sign === 'IOU' ? before : ants.sign, ask), line.el,
-        button('rain', 'Rain', () => { ants.rain(); raining = 3.2; wet = 1; act(30); }), button('finger', 'Poke them', () => touch(Math.random() * 16 - 8, Math.random() * 5 - 2)),
+        (turned = dial()), state.el,
+        button('rain', 'Make it rain', () => { ants.rain(); raining = 3.2; wet = 1; act(30); }), button('finger', 'Poke them', () => touch(Math.random() * 16 - 8, Math.random() * 5 - 2)),
         button('cull', 'Take away a third', () => { const n = Math.ceil(ants.living / 3); ants.remove(n); act(); read(); moved = true; kit.letGo(`${n} ants, not one of them missed`); }),
         button('restore', 'All ants back', () => { ants.restore(); act(); read(); }), shuffle);
     },

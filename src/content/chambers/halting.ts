@@ -1,20 +1,26 @@
 import type { Chamber } from '../types';
 export default {
   id: 'halting', name: 'The machine that may not stop', strands: ['G'],
-  wonder: 'Give it a number. Halve it if it is even; if it is odd, treble it and add one. Does every number come home to 1? Nobody knows.',
+  wonder: 'Think of a number. If it is even, halve it. If it is odd, multiply by three and add one. Do you always end up at 1? Nobody knows.',
   seen: 'A huge clockwork machine stands on pale blue paper. Out of the bell on its top grows an orange coral of thousands of branches: each branch is a number, and each joint leads to the next number on the way down to 1. A tall spiral stair beside it measures how high the marble has climbed. On the front are number wheels, a sheet with a program on it and a lever that says STOP. A glass ball sits in a cup, with another place inside it.',
-  play: 'Tap any branch of the coral to send a marble home from there. Or drop in a number of your own. The bell is 1.',
+  idea: 'No machine can look at every program and tell you whether it will ever finish. Sometimes all you can do is wait.',
+  play: [
+    'Under “Numbers”, put in 27 and press “Drop it in”. Watch how high it flies before it comes home to 1.',
+    'Now try 26. The number next door has a very short trip.',
+    'Choose “The tester”, and press “Build a program to spite it”.',
+  ],
   hint: 'Start something that will not stop. Give it more time, and then more again. In the end you must decide.',
   why: [
-    'Start with 27 and you climb to 9232 before you come down, 111 steps later. Start with 26 and you are home in 10. Next-door numbers can lead such different lives, and nobody has found a way to see the length of a flight without flying it.',
-    'Every number tried so far does come home. By 2025 computers had tried every one up to 2 to the power 71. Lothar Collatz’s question is still open, because all the numbers tried so far are none of the numbers that are left. Hofstadter calls a number that comes home wondrous.',
-    'So there are two kinds of machine. One kind must say before each loop how many turns it may take. It always stops. Hofstadter calls its language BlooP. The other kind may loop until something happens. He calls that FlooP, and it may wait for ever.',
-    'Could a cleverer machine read any program and tell you whether it will stop? No. It is not that we have not built it yet. If you had one, you could build a program out of it that does the opposite of whatever it says. Under Play, you can.',
-    'The proof goes back to Alan Turing in 1936. The machine that cannot exist is undone by a question about itself.',
+    'Pick a number. If it is even, halve it. If it is odd, multiply it by three and add one. Now do the same to the answer, and keep going. From 6 you go to 3, 10, 5, 16, 8, 4, 2 and 1.',
+    'Every number that anyone has tried comes down to 1 in the end. Computers have tried them all, up to about 2 with twenty-one noughts after it. But nobody can prove that it always happens. Somewhere further on there may be a number that never comes down. If you set out from it, how would you know when to stop waiting?',
+    'Computer programs are like that. Some are sure to finish. Others go on until something happens, and it may never happen. When your computer freezes, is it stuck, or is it only slow?',
+    'It would be handy to have a checker. Show it any program, and it tells you whether the program will ever finish. But nobody can build one that is always right. If you had one, I could write a program that asks the checker about itself, and then does the opposite. Whatever the checker says, it is wrong. You can do this to three checkers here.',
+    'Alan Turing found the heart of this argument in 1936, before there were any computers to freeze.',
   ],
   ask: 'You are watching a program that has not stopped. What could you see, now, that would tell you to stop waiting?',
   dig: [
     'The programs here are real. Each is read, checked and run one statement at a time, with a budget of steps, so that nothing you write can hang the page. When a budget is spent the machine says only that the program has not stopped yet, which is all anybody could say.',
+    'Hofstadter calls a number that comes home to 1 wondrous. He also made up two small languages. In BlooP, every loop must say before it starts how many turns it may take, so a BlooP program always stops. In FlooP, a loop may run until something happens, and that may be never.',
     '> LOOP AT MOST N TIMES:   (BlooP)',
     '> MU-LOOP:                (FlooP)',
     'BlooP can do a great deal: sums, primes, whether a proof in a formal system is a sound one. But number all the BlooP programs that take one number and give one back, and define a new one: on input n, run program n on n and add 1 to its answer. It always stops, and it differs from every BlooP program somewhere. So some sure things are out of BlooP’s reach. It is the record that breaks its player, again.',

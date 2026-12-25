@@ -3,13 +3,18 @@ export default {
   id: 'typo', name: 'The strand workshop', strands: ['G'],
   wonder: 'This row of letters is a set of instructions for building a machine. Watch what the machine does to the row of letters.',
   seen: 'A deep blue workshop hung with ribbons of letter tiles, A, C, G and T, that turn slowly in the dark. In the middle a long strand of the same tiles stands on a great toothed wheel. A small brass machine on many legs walks along the strand with a crooked crest of labelled blocks on its back, setting a partner tile on top of each letter as it goes. Above it a glass ball hangs in two rings.',
-  play: 'Tap a letter to change it, then press Run and see what machine you get. Or ask for a strand that copies itself, and break it by one letter.',
+  idea: 'Every living thing carries instructions for building the machines that copy those same instructions.',
+  play: [
+    'Press “One that copies itself”, then “Run”. A small machine walks along the row of letters.',
+    'Watch it put a partner on each letter. At the end there are two rows, and they say the same thing.',
+    'Now tap a letter to change it, and run it again. What does the machine do this time?',
+  ],
   hint: 'Make the strand that copies itself one letter longer, and run it. Then look hard at what it leaves behind.',
   why: [
-    'Read the letters in pairs and each pair names a part: cut here, step right, start copying. Bolt the parts together and you have a machine. The machine is then let loose on the very strand that described it.',
-    'So the strand is three things at once. It is a program, because it says what to do. It is data, because it is what gets worked on. And it is the blueprint of its own reader. Nothing about the letters tells you which. It depends on who is holding them.',
-    'Some strands build a machine that copies the strand. Then there are two, and each builds a machine. Nobody outside is needed any more.',
-    'This is a toy called Typogenetics, made by Hofstadter to show how your own cells do it. A strand of DNA is copied by enzymes, and the plans for those enzymes are written in the DNA.',
+    'Imagine a recipe for a robot. You build the robot from the recipe, and the first thing that it does is to pick up the recipe and copy it out. Now there are two recipes, and each can make a robot.',
+    'That is what happens here. The machine is built from the letters. Each pair of letters stands for one part: step left, step right, cut here, start copying. When the parts are put together, the machine sets to work on the very letters that described it.',
+    'So the row of letters does two jobs. It is the plan for the machine, and it is also the thing that the machine works on. Neither could get far without the other.',
+    'Your own cells are doing this as you read. DNA is a very long row of four chemical letters. It holds the plans for tiny machines, and some of those machines copy DNA. Hofstadter made up this toy version, and called it Typogenetics.',
   ],
   ask: 'The machine is made from the strand, and the strand is made by the machine. Which one came first?',
   dig: [

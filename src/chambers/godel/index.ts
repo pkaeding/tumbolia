@@ -3,7 +3,7 @@ import { arithmoquine, describesItself, parse, quine, tidy, toNumber, write } fr
 import { AXIOMS, both, fill, gName, HOLES, holds, isProofOf, isSquare, PROOFS, proofNumber, reason, runSelf, SELF, spoil, system, threes, type Deed } from '../../core/summit';
 import { flat } from '../../engine/ink';
 import type { Build } from '../../engine/kit';
-import { button, choice, h, readout, slider, type } from '../../ui/dom';
+import { button, choice, h, readout, slider, type, more } from '../../ui/dom';
 import { cells, Tablets, type Cell } from './tablets';
 import { water } from './water';
 import { marks, Wheels, type Mark } from './wheels';
@@ -92,35 +92,35 @@ export const build: Build = (kit) => {
       case '1': {
         const box = h('input', { type: 'text', 'data-toy': 'sentence', value: text, maxlength: 60, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'signs-help' });
         const eq = parse(text)?.kind === 'equal';
-        return [p('Every sign has three digits of its own, and that is the whole trick. Read the reflection from left to right and you have the sentence’s number.'), long(toNumber(text).toString().replace(/(...)(?=.)/g, '$1 '), 'number'),
+        return [p('Every sign has a code of three digits. Put the codes in a row and the whole sentence is one long number. Here 0 is nought, S means “the next number after”, and ~ means “it is not true that”. So S0 is 1.'), long(toNumber(text).toString().replace(/(...)(?=.)/g, '$1 '), 'number'),
           button('not', text.startsWith('~') ? 'Take ~ away' : 'Put ~ in front', () => deed('not')), button('after', 'S on both sides', () => deed('after'), { disabled: !eq }), button('turn', 'Turn it round', () => deed('turn'), { disabled: !eq }), long(sum, 'sum'),
           ...['0=0', '(S0+S0)=SS0', '∀a:~Sa=0'].map((s, i) => button(`sample-${i}`, s, () => { text = s; wrong = ''; sum = ''; show(); })),
-          h('form', { onsubmit: (e) => { e.preventDefault(); const f = parse(box.value); if (f) { text = write(f); wrong = ''; sum = ''; show(); } else { wrong = `“${tidy(box.value)}” is not a well-made sentence. Every plus and times needs its round brackets.`; refresh(); } } },
-            h('label', {}, 'Write one yourself', box), h('p', { id: 'signs-help', style: 'font-size:.92rem' }, 'Use 0 S a = + * ( ) ~ : < > and & | for and, or. E is “there is”, V is “for all”, and \' makes a new letter.'), h('button', { type: 'submit', 'data-toy': 'write' }, 'Stand it on the water')), wrong ? p(wrong, 'wrong') : ''];
+          more('godel', 'Write one yourself', h('form', { onsubmit: (e) => { e.preventDefault(); const f = parse(box.value); if (f) { text = write(f); wrong = ''; sum = ''; show(); } else { wrong = `“${tidy(box.value)}” is not a well-made sentence. Every plus and times needs its round brackets.`; refresh(); } } },
+            h('label', {}, 'A sentence of your own', box), h('p', { id: 'signs-help', style: 'font-size:.92rem' }, 'Use 0 S a = + * ( ) ~ : < > and & | for and, or. E is “there is”, V is “for all”, and \' makes a new letter.'), h('button', { type: 'submit', 'data-toy': 'write' }, 'Stand it on the water')), wrong ? p(wrong, 'wrong') : '')];
       }
       case '2': {
         const v = verdict(), lines = v.lines;
-        return [p('A proof is a list of lines, each an axiom or got from the lines above it by a rule. Put 611 between the lines and the whole proof is one number. Checking it is then a sum, and a machine can do it.'),
+        return [p('A proof is a list of lines. Each line is either something we agreed on at the start (an axiom) or follows from the lines above by a rule. Give the whole list a number too. Now checking a proof is only a sum, and a machine can do it.'),
           choice<End>('proof', 'A proof of', [['S0=S0', '1 = 1'], ['(S0+S0)=SS0', '1 + 1 = 2']], end, (x) => { end = x; spoilt = null; show(); }),
           h('ol', { style: 'padding-left:1.4em;overflow-wrap:anywhere' }, ...lines.map((l, i) => h('li', {}, type(l ?? 'no such signs'), l === null || (v.fault >= 0 && i >= v.fault) ? (i === v.fault ? ' ✗' : '') : `, ${reason(lines as string[], i)}`))),
           long((spoilt?.number ?? proof()).toString(), 'proof-number'), p((spoilt ? `You changed ${spoilt.what}. ` : '') + v.says, 'verdict'),
           button('spoil', 'Spoil it', harm), button('mend', 'Mend it', () => { spoilt = null; chord(60, 67); show(); }, { disabled: !spoilt }),
-          p('So “this number is a proof of that number” is a fact about two numbers, like “this divides that”. And the system can state facts about numbers.')];
+          p('So “this number is a proof of that number” is a plain fact about two numbers, just like “this number is twice that number”. And facts about numbers are what these sentences are for.')];
       }
       case '3': {
         const H = HOLES[hole];
-        return [p('Leave a hole where a number could go, and a sentence becomes a property that numbers have or lack.'), holesFor([0, 1, 2, UNCLE]),
+        return [p('Now take a sentence and leave a hole where a number could go. Put in different numbers, and sometimes what it says is true and sometimes it isn’t.'), holesFor([0, 1, 2, UNCLE]),
           ...(H ? [slider('fill', 'Put a number in', { min: 0, max: 12, value: n, show: String }, (x) => { n = x; stones.show(rows()); say3(); }), told.el]
             : [p('This is the one we want. It says of a number: take the formula with that number, put the number into its own hole, and nothing proves the result. Hofstadter calls it the uncle.'), p('PROOF is the check you did in step two and QUINE is the filling of holes, both written as formulas about numbers. In full they would run for pages, so these two words are abbreviations, and their reflections are only dots.')])];
       }
       case '4': {
         const q = hole === UNCLE ? null : arithmoquine(HOLES[hole]!.text)!;
-        return [p('The sentence has a hole for a number. The sentence has a number. So…'), holesFor([0, 2, UNCLE]), q ? long(`Its number is ${threes(q.number)}`, 'own') : p('Its number is u. We cannot print u, because PROOF and QUINE are only abbreviations here. But it is one definite number.', 'own'),
+        return [p('The sentence has a hole for a number. But the sentence also is a number. So…'), holesFor([0, 2, UNCLE]), q ? long(`Its number is ${threes(q.number)}`, 'own') : p('Its number is u. We cannot print u, because PROOF and QUINE are only abbreviations here. But it is one definite number.', 'own'),
           button('feed', fed ? 'Take it out again' : 'Feed it its own number', () => { if (fed) { fed = false; show(); } else feed(); }),
           fed ? p(q ? `Now it has ${threes(q.number)} S’s in a row and says “my own formula’s number ${HOLES[hole]!.says}”. ${hole === 2 ? 'That is false: its number is not one.' : isSquare(q.number) ? 'That is false.' : 'That is true, and we checked.'} No one could write it out, but it is a sentence like any other.`
             : 'Read it slowly. It says that nothing proves the sentence you get by putting u into the hole of formula u. You have just put u into the hole of formula u. It is talking about itself.', 'fed') : ''];
       }
-      case '5': return [p(`This is ${gName(level)}, and what it says is: I cannot be proved in ${system(level)}.`, 'g'),
+      case '5': return [p(`This is ${gName(level)}, and what it says is: I cannot be proved in ${system(level)}. ${level ? '' : 'TNT is the name of the set of rules that we are using.'}`, 'g'),
         choice<'false' | 'true' | 'not'>('suppose', 'Suppose…', [['false', 'it is false'], ['true', 'it is true'], ['not', '~G is proved']], suppose, (x) => { suppose = x; refresh(); }),
         p({ false: 'Then it can be proved, for that is what it denies. So the system has proved something false. If you trust the system never to do that, this cannot be.', true: 'Then it cannot be proved, exactly as it says. Nothing breaks. It is a true sentence that the system will never prove, and you know that only as far as you trust the system.', not: 'Then the system claims that some number is the number of a proof of G. Yet try 0, try 1, try 2: it can check that each one is not. A system that says such things may never contradict itself outright, but it is not telling the truth about the counting numbers.' }[suppose], 'then'),
         h('h2', {}, 'Then add it to the rules'), p(level ? `You have taken ${level} on trust. The system is now ${system(level)}, its proofs include new ones, so PROOF has changed, u has changed, and here is ${gName(level)}.` : 'If G is true, take it as a sixth axiom and be done with it. Watch the wheels.', 'tower'),
@@ -154,6 +154,6 @@ export const build: Build = (kit) => {
     update(dt, t, here) {
       if (here) lift();
       wheels.update(dt, kit.calm); stones.update(dt, t); pool.update(dt, t); loop(dt, t); },
-    controls() { refresh(); return h('div', {}, root, words()); },
+    controls() { refresh(); return h('div', {}, words(), root); },
   };
 };

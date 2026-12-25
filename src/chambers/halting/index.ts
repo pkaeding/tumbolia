@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { parse, RunError, SourceError, trace, type Program, type Tick, type Value } from '../../core/bloop';
 import { contrary, CONTRARY, coral, finish, flight, last, READY, runnable, spots, sprout, TESTERS, type Flight, type Growth, type Spot, type Twig, type Verdict } from '../../core/halting';
 import type { Build } from '../../engine/kit';
-import { button, choice, h, readout, slider } from '../../ui/dom';
+import { button, choice, h, readout, slider, more } from '../../ui/dom';
 import { bellShape, digits, gear, ramp, sheet, sign, tubes } from './parts';
 
 const G: Growth = { rise: -0.24, stride: 0.355, fade: 0.9825, even: 0.2, odd: 0.36, heading: -0.72 };
@@ -162,7 +162,7 @@ export const build: Build = (kit) => {
     const args = given.map(BigInt), follows = source === READY[2]!.source && args[0]! > 1n && args[0]! <= BigInt(MOST);
     touched = true; if (follows) drop(Number(args[0]), true, true);
     job = { it: trace(p, f.name, args), name: f.name, steps: 0, budget: 10 ** budget, extended: 0, state: 'going', owed: 0, program: p, follows, waited: 0, end: (a, steps) => `It stopped by itself after ${count(steps)} steps. Answer: ${typeof a === 'boolean' ? (a ? 'YES' : 'NO') : String(a)}.` };
-    out.set(p.bounded ? 'Running. This is BlooP: every loop has its ceiling, so it is sure to stop.' : 'Running. This is FlooP: there is a loop with no ceiling.'); refresh();
+    out.set(p.bounded ? 'Running. Every loop in it has a limit, so it is sure to stop.' : 'Running. It has a loop with no limit, so nobody can promise that it will stop.'); refresh();
   }
   function stop() {
     if (!job) return; const j = job; job = null; tick = null; if (trip?.driven) { trip.driven = false; trip.quiet = true; }
@@ -210,7 +210,7 @@ export const build: Build = (kit) => {
     const field = h('input', { type: 'text', inputmode: 'numeric', 'data-toy': 'number', value: '27', 'aria-label': `A number from 1 to ${count(MOST)}` });
     const go = () => { const n = Number(field.value.replace(/[\s,]/g, '')); if (!Number.isInteger(n) || n < 1 || n > MOST) { note.set(`A whole number from 1 to ${count(MOST)}, please.`); return; } stopQuietly(); drop(n); };
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-    return h('div', {}, h('p', {}, 'Even: halve it. Odd: treble it and add 1. Which number under 100 takes longest? Try some.'), field, button('drop', 'Drop it in', go), button('near', 'And the next one up', () => { field.value = String(Math.min(MOST, Number(field.value.replace(/\D/g, '')) + 1)); go(); }),
+    return h('div', {}, h('p', {}, 'If it is even, halve it. If it is odd, multiply by three and add 1. Which number under 100 takes longest to come home?'), field, button('drop', 'Drop it in', go), button('near', 'And the next one up', () => { field.value = String(Math.min(MOST, Number(field.value.replace(/\D/g, '')) + 1)); go(); }),
       slider('pace', 'Steps a second', { min: 1, max: 60, value: pace }, (v) => { pace = v; }), note.el, chart);
   }
   function programs() {
@@ -219,8 +219,8 @@ export const build: Build = (kit) => {
     refresh = () => going.replaceChildren(...(job && job.name !== 'CONTRARY' ? [button('stop', 'Stop it', () => { pull = 1; stop(); }), job.state === 'spent' ? button('more', 'Wait ten times as long', () => { job!.budget *= 10; job!.extended++; job!.state = 'going'; speed = Math.min(5, speed + 1); out.set('Still going.'); refresh(); }) : ''] : [button('run', 'Run it', () => { stopQuietly(); start(); })]));
     refresh();
     return h('div', {}, choice('ready', 'A program', READY.map((r) => [r.id, r.label] as const), ready.id, (id) => { stopQuietly(); ready = READY.find((r) => r.id === id)!; area.value = source = ready.source; field.value = inputs = ready.inputs.join(', '); about.textContent = ready.about; out.set(''); page.write(source, 0, last(parse(source)).name, false); refresh(); }), about,
-      h('p', { id: 'inputs-label' }, 'Inputs'), field, slider('budget', 'It may take', { min: 2, max: 6, value: budget, show: (v) => `${count(10 ** v)} steps` }, (v) => { budget = v; }),
-      slider('speed', 'Speed', { min: 0, max: 5, step: 0.5, value: speed, show: (v) => `${count(Math.round(10 ** v))} a second` }, (v) => { speed = v; }), going, out.el, h('p', {}, 'The sheet shows the line it is on. You can change the program.'), area);
+      h('p', { id: 'inputs-label' }, 'Start it with'), field, going, out.el, more('halting', 'Change the program, or its speed', slider('budget', 'It may take', { min: 2, max: 6, value: budget, show: (v) => `${count(10 ** v)} steps` }, (v) => { budget = v; }),
+      slider('speed', 'Speed', { min: 0, max: 5, step: 0.5, value: speed, show: (v) => `${count(Math.round(10 ** v))} a second` }, (v) => { speed = v; }), h('p', {}, 'This is the program. You can change it. On the machine, the sheet shows which line it has got to.'), area));
   }
   function testers() {
     booth.visible = true; belt.visible = built;
@@ -228,12 +228,12 @@ export const build: Build = (kit) => {
     const fill = () => {
       about.textContent = tester.about;
       table.replaceChildren(h('ul', {}, ...READY.map((r) => { const v = finish(tester.ask(runnable(r))); return h('li', {}, `${r.label}: `, h('b', {}, says(v)), r.known === 'open' ? '. Nobody knows.' : (r.known === v ? '. Right.' : '. Wrong.')); })));
-      steps.replaceChildren(built ? h('div', {}, h('p', {}, 'This program asks the tester about itself, then does the opposite. On the machine, that is the crossed belt.'), h('pre', { tabindex: '0', 'aria-label': 'The contrary program' }, CONTRARY), button('ask', 'Ask the tester about it', () => { ask(); }), job?.name === 'CONTRARY' ? button('stop', 'Stop it', () => { pull = 1; stop(); }) : button('act', 'Run it and see', () => { stopQuietly(); act(); }))
+      steps.replaceChildren(built ? h('div', {}, h('p', {}, 'This program asks the checker about itself, and then does the opposite. On the machine, that is the crossed belt.'), h('pre', { tabindex: '0', 'aria-label': 'The contrary program' }, CONTRARY), button('ask', 'Ask the checker about it', () => { ask(); }), job?.name === 'CONTRARY' ? button('stop', 'Stop it', () => { pull = 1; stop(); }) : button('act', 'Run it and see', () => { stopQuietly(); act(); }))
         : button('build', 'Build a program to spite it', () => { built = true; belt.visible = true; page.write(CONTRARY, 0, 'CONTRARY', false); if (here) kit.sound.tick(0.15, 500); fill(); }));
     };
     refresh = fill; fill();
-    return h('div', {}, h('p', {}, 'Each of these claims to tell you whether any program will stop, and always gives an answer. This is what they say of the ready programs.'),
-      choice('tester', 'A tester', TESTERS.map((t) => [t.id, t.label] as const), tester.id, (id) => { stopQuietly(); tester = TESTERS.find((t) => t.id === id)!; verdict.set(''); pointed = 0; fill(); }), about, table, steps, verdict.el, built ? '' : null);
+    return h('div', {}, h('p', {}, 'Here are three checkers. Each claims that it can tell you whether a program will ever stop. Below is what it says about the five programs under “Programs”.'),
+      choice('tester', 'Choose a checker', TESTERS.map((t) => [t.id, t.label] as const), tester.id, (id) => { stopQuietly(); tester = TESTERS.find((t) => t.id === id)!; verdict.set(''); pointed = 0; fill(); }), about, table, steps, verdict.el, built ? '' : null);
   }
   function stopQuietly() { if (job) stop(); }
   const VIEWS = { number: null, program: { focus: [3.7, -3.6, 4], yaw: 0.02, pitch: 0.2, dist: 19.5 }, tester: { focus: [7.6, -0.2, 0], yaw: 0.05, pitch: 0.1, dist: 22 } } as const;

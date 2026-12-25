@@ -4,7 +4,7 @@ import { middle, type Window } from '../../core/spectrum';
 import * as W from '../../core/wood';
 import { flat } from '../../engine/ink';
 import type { Build } from '../../engine/kit';
-import { button, choice, h, readout, slider } from '../../ui/dom';
+import { button, choice, h, readout, slider, more } from '../../ui/dom';
 import { Butterfly } from './butterfly';
 import { STORIES } from './stories';
 import { copse, into, lay, Tree, type Node } from './tree';
@@ -161,8 +161,8 @@ export const build: Build = (kit) => {
       }), sum.el); };
       let last = root; refresh = () => { paintAll(); const s = grown.querySelector('[data-toy=sum]'); if (last !== root) { last = root; numbered(); } else if (s && s.textContent !== saying) s.textContent = saying; };
       numbered(); paintAll();
-      return h('div', {}, in1, in2, in3, back, note.el, open, key.el, grown,
-        choice('rule', 'How many times does the rule ask itself?', RULES, String(deep) as '2', (v) => { if (stack.depth) reset(); rule(Number(v)); told = `The rule now asks itself ${RULES[deep - 1]![1].split(':')[0]}. Watch what grows.`; last = 0; refresh?.(); }));
+      return h('div', {}, in1, in2, in3, back, note.el, open, key.el, more('recursion', 'More about the numbers on the tree', grown,
+        choice('rule', 'How many times does the rule for the tree ask itself?', RULES, String(deep) as '2', (v) => { if (stack.depth) reset(); rule(Number(v)); told = `The rule now asks itself ${RULES[deep - 1]![1].split(':')[0]}. Watch what grows.`; last = 0; refresh?.(); })));
     },
     leave() { reset(); refresh = null; },
   };

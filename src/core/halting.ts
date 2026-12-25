@@ -132,11 +132,11 @@ BLOCK 0: BEGIN
 BLOCK 0: END.`;
 export interface Ready { readonly id: string; readonly label: string; readonly source: string; readonly inputs: readonly number[]; readonly about: string; /** What is known about whether it stops. */ readonly known: 'stops' | 'never' | 'open' }
 export const READY: readonly Ready[] = [
-  { id: 'minus', label: 'Take away', source: MINUS, inputs: [90, 48], known: 'stops', about: 'BlooP. It can only add, so it takes away by counting up until the sum comes right.' },
-  { id: 'prime', label: 'Is it prime?', source: PRIME, inputs: [97], known: 'stops', about: 'BlooP. It tries every smaller number, and it knows before it starts how many that is.' },
-  { id: 'wondrous', label: 'Wondrous?', source: WONDROUS, inputs: [27], known: 'stops', about: 'FlooP. The coral’s rule, with no ceiling on how long it may take. Try 0, too.' },
-  { id: 'goldbach', label: 'The lonely even number', source: GOLDBACH, inputs: [2], known: 'open', about: 'FlooP. It looks for an even number, 4 or more, that is not two primes added together. The question goes back to a letter from Goldbach to Euler in 1742. Nobody has found one, and nobody has shown that there is none.' },
-  { id: 'round', label: 'Round and round', source: ROUND, inputs: [1], known: 'never', about: 'FlooP. Its loop has no way out. You can see that. Could a machine see it, in every program?' },
+  { id: 'minus', label: 'Take away', source: MINUS, inputs: [90, 48], known: 'stops', about: 'Sure to stop. This little language can only add, so it takes away by counting up until the sum comes right.' },
+  { id: 'prime', label: 'Is it prime?', source: PRIME, inputs: [97], known: 'stops', about: 'Sure to stop. It tries every smaller number, and it knows before it starts how many that is.' },
+  { id: 'wondrous', label: 'Wondrous?', source: WONDROUS, inputs: [27], known: 'stops', about: 'The rule from “Numbers”, with no limit on how long it may take. Try 0, too.' },
+  { id: 'goldbach', label: 'The lonely even number', source: GOLDBACH, inputs: [2], known: 'open', about: 'It looks for an even number, 4 or more, that is not two primes added together. (Primes are numbers like 2, 3, 5 and 7, which you can’t make by multiplying smaller ones.) The question goes back to a letter from Goldbach to Euler in 1742. Nobody has found one, and nobody has shown that there is none.' },
+  { id: 'round', label: 'Round and round', source: ROUND, inputs: [1], known: 'never', about: 'Its loop has no way out. You can see that. Could a machine see it, in every program?' },
 ];
 export const last = (p: Program) => p.procedures[p.procedures.length - 1]!;
 
@@ -152,7 +152,7 @@ function* say(v: Verdict): Generator<unknown, Verdict> { yield v; return v; }
 export const TESTERS: readonly Tester[] = [
   { id: 'patient', label: 'The watcher', about: `It runs the program for ${PATIENCE} steps. If nothing has happened by then, it says never.`,
     * ask(r) { const g = r.start(); for (let i = 0; i < PATIENCE; i++) { const n = g.next(); if (n.done) return 'stops'; yield n.value; } return 'never'; } },
-  { id: 'reader', label: 'The reader', about: 'It reads the text without running it. If it sees a MU-LOOP, it says never.', ask: (r) => say(r.text.includes('MU-LOOP') ? 'never' : 'stops') },
+  { id: 'reader', label: 'The reader', about: 'It reads the program without running it. If it sees a loop with no limit, which is written MU-LOOP, it says never.', ask: (r) => say(r.text.includes('MU-LOOP') ? 'never' : 'stops') },
   { id: 'cheerful', label: 'The cheerful one', about: 'It says that everything stops in the end.', ask: () => say('stops') },
 ];
 export const finish = <T>(g: Generator<unknown, T>): T => { for (;;) { const n = g.next(); if (n.done) return n.value; } };

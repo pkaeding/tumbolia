@@ -16,7 +16,7 @@ test('a strand makes its machine, and the machine copies the strand; one letter 
 });
 test('in the jar copiers fill the workshop, and too many slips empty it', async ({ page }) => {
   const { fine } = await visit(page, 'typo'); await tab(page, 'play');
-  await toy(page, 'slip').fill('0'); await toy(page, 'jar').click(); await live(page, 30); await expect(toy(page, 'tally')).toContainText(/Turn 1\d: (\d+) strands, \1 of them/);
+  await toy(page, 'slip').fill('0'); await toy(page, 'jar').click(); await live(page, 30); await expect(toy(page, 'tally')).toContainText(/Turn 1\d: (\d+) rows of letters, and \1 of them/);
   await toy(page, 'slip').fill('5'); await live(page, 60); await live(page, 60); await expect(toy(page, 'tally')).toContainText('empty'); fine();
 });
 test('tapping a letter changes it', async ({ page }) => {

@@ -1,15 +1,20 @@
 import type { Chamber } from '../types';
 export default {
   id: 'godel', name: 'The sentence', strands: ['G'],
-  wonder: 'Above the water, sentences. Below it, the same sentences as numbers. One of them is about to notice that it is talking about itself.',
+  wonder: 'Above the water are sentences. Below it are the same sentences, turned into numbers. One of them is about to talk about itself.',
   seen: 'Great toothed rings stand upright in still black water, one inside another, turning in slow ticks. Above the water their faces are engraved with the signs of arithmetic in pale gold. As each sign sinks below the surface it turns into three blue digits. In the middle a sentence stands on the water, sign by sign, and its reflection is its number. A bright globe hangs over it like a sun, with another place inside.',
-  play: 'Build it yourself, in five steps. Whatever you do above the water, watch what the reflection does.',
+  idea: 'Kurt Gödel found a way for arithmetic to talk about itself. Then he made it say: “You can’t prove me.”',
+  play: [
+    'Press “Put ~ in front”. The sentence above the water changes, and so does its number below.',
+    'Press “Next step”. There are five, and each one is a small one.',
+    'Rather do without the signs? Open “The same trick, in words”.',
+  ],
   hint: 'Take G on trust as a new rule. There is another G. Do it again, and keep on until you see where it is going.',
   why: [
-    'Give every sign three digits of its own, and each sentence becomes one long number. Nothing is lost, because the number can be read back. Whatever you do to the sentence, some sum does to the number.',
-    'These sentences are about numbers. Now they are numbers too. So a sentence can talk about sentences, and with care one can be made to talk about itself.',
-    'In 1930 Kurt Gödel, who was twenty-four, built one that says: there is no proof of me in this system. If it were false there would be a proof of it, and the system would have proved a falsehood. So if the system never does that, the sentence is true, and the system cannot prove it.',
-    'You may add the sentence to the rules, as something taken on trust. That makes a new system, and the new system has a sentence of its own that it cannot prove. The gap moves out as you do. This is Gödel’s incompleteness theorem, and it is the strange loop at the heart of the book.',
+    'Think about this: “This sentence is false.” If it is true, then it is false. If it is false, then it is true. It gets into trouble because it talks about itself. You might think that arithmetic is safe from that, because arithmetic only talks about numbers.',
+    'Gödel saw a way in. Give each sign of arithmetic a code number, and every sentence turns into one long number. Your phone does the same when it stores a message. Now a sentence about numbers can also be a sentence about sentences. With care, you can build one that is about itself.',
+    'In 1930, when he was twenty-four, he built one that says, in effect: “There is no proof of me.” Could that be false? Then there would be a proof of it, and the rules would have proved something false. So if the rules never do that, the sentence is true, and they can’t prove it.',
+    'So there are true things that the rules can’t reach. You may add the missing sentence as a new rule. But that gives you a new set of rules, and it has a missing sentence of its own. It is the record that breaks its player, all over again.',
   ],
   ask: 'Is there a true sentence about you that everyone could see but you?',
   dig: [

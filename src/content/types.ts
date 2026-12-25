@@ -23,8 +23,10 @@ export interface Chamber {
   wonder: string;
   /** What the scene looks like, for people who cannot see it. Two to four plain sentences. */
   seen: string;
-  /** What to do with your hands. */
-  play: string;
+  /** The whole chamber in one plain sentence, for somebody who has never heard of any of this. */
+  idea?: string;
+  /** Three things to do with your hands, in order. A name in curly quotes is the name of a control, exactly as it is written there. */
+  play: string[];
   /** A nudge towards the chamber's secret, for whoever asks. It should make you want to try something, not tell you the answer. */
   hint?: string;
   why: Text;

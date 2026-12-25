@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { act, lit, pull, REST, ROWS, shortest, START, won, type Pair, type State } from '../../core/tangle';
 import { CHAMBERS, ORDER } from '../../content/order';
 import type { Build } from '../../engine/kit';
-import { button, choice, h, readout, slider } from '../../ui/dom';
+import { button, choice, h, readout, slider, more } from '../../ui/dom';
 import { read } from '../../ui/lost';
 import { sign } from '../halting/parts';
 import { makeFeed, type Knobs } from './feed';
@@ -134,10 +134,11 @@ export const build: Build = (kit) => {
   let body = h('div', {});
   function glassPart(): HTMLElement {
     const knob = (id: keyof Knobs, label: string, min: number, max: number, step: number, show: (v: number) => string) => slider(id, label, { min, max, step, value: knobs[id], show }, (v) => { knobs = { ...knobs, [id]: v }; shape = ''; drift = false; before = null; nudge(); });
-    return h('div', {}, h('p', {}, 'An eye looks at the glass. The glass shows what the eye sees. Nothing else is going on.'),
+    return h('div', {}, h('p', {}, 'A camera looks at the glass, and the glass shows what the camera sees. That is all that is going on.'),
       choice('shape', 'A way of looking', SHAPES.map(([id, name]) => [id, name] as const), shape, (id) => { shape = id; knobs = { ...SHAPES.find((s) => s[0] === id)![2] }; drift = false; before = null; nudge(); seen.set(''); open(); }),
-      knob('turn', 'Turn the eye', 0, Math.PI, 0.01, (v) => `${Math.round((v * 180) / Math.PI)}°`), knob('view', 'How much it takes in', 0.9, 1.6, 0.01, (v) => `${Math.round(v * 100)}%`), knob('tint', 'Change of shade at each look', 0, 1, 0.01, (v) => (v ? `${Math.round(v * 100)}%` : 'none')),
-      button('poke', 'Strike the glass', () => poke()), button('behind', 'Look behind it', () => { kit.look({ focus: [0, C.y, 0], yaw: Math.PI, pitch: 0.05, dist: 21 }); }), button('front', 'Come round again', () => kit.look(null)), seen.el);
+      knob('turn', 'Turn the eye', 0, Math.PI, 0.01, (v) => `${Math.round((v * 180) / Math.PI)}°`), button('poke', 'Strike the glass', () => poke()), seen.el,
+      more('mirror', 'More to play with', knob('view', 'How much it takes in', 0.9, 1.6, 0.01, (v) => `${Math.round(v * 100)}%`), knob('tint', 'Change of shade at each look', 0, 1, 0.01, (v) => (v ? `${Math.round(v * 100)}%` : 'none')),
+      button('behind', 'Look behind it', () => { kit.look({ focus: [0, C.y, 0], yaw: Math.PI, pitch: 0.05, dist: 21 }); }), button('front', 'Come round again', () => kit.look(null))));
   }
   function stringsPart() {
     const row = h('div', {}); dance = () => row.replaceChildren(button('left', 'Move the left one', () => touch(-1)), button('right', 'Move the right one', () => touch(1)), dancing ? button('still', 'Hold them both still', () => { two = REST; dancing = false; kit.letGo('a dance that two puppets were making each other do'); said.set('Still. Neither will ever begin by itself.'); dance(); }) : ''); dance();
@@ -146,7 +147,7 @@ export const build: Build = (kit) => {
   function rulesPart() {
     best ||= shortest(START)!.length; const grid = h('div', {}), again = button('again', 'Start again', () => { rows = START; moves = 0; ruled.set(''); paint(); nudge(); board(); });
     board = () => { const done = won(rows); grid.replaceChildren(...ROWS.map((r, i) => h('div', { style: 'display:flex;align-items:center;justify-content:space-between' }, button(`act-${i}`, `${r[0]!.toUpperCase()}${r.slice(1)} acts on ${ROWS[(i + 1) % 4]}`, () => { move(i); grid.querySelector<HTMLElement>(`[data-toy=act-${i}]`)?.focus(); }, { disabled: done }), h('p', { style: 'font-size:1.3rem;letter-spacing:.2em;margin:0 0 .4em', role: 'img', 'aria-label': `${r}: ${lit(rows[i]!).map((x) => (x ? 'lit' : 'dark')).join(', ')}` }, lit(rows[i]!).map((x) => (x ? '●' : '○')).join(''))))); }; board();
-    return h('div', {}, h('p', {}, 'Light all four lamps of the board. A row acts on the next one round by flipping it wherever it is lit itself. So each rule can be changed by the rule above it, and the board, which is only what the rules are about, changes the topmost rule.'), grid, again, ruled.el,
+    return h('div', {}, h('p', {}, 'A puzzle. Try to light all four lamps in the bottom row. Press a row, and wherever it is lit it switches the lamp below it: on goes off, and off goes on. So each row can change the one under it. And the bottom row changes the top one.'), grid, again, ruled.el,
       h('details', {}, h('summary', {}, 'And what can no move change?'), h('p', {}, 'That a lit lamp flips the one after it. No row says so, and no row can unsay it. It is written one level down, in the code of this page:'), h('pre', { tabindex: '0', 'aria-label': 'The rule under the rules' }, beneath)));
   }
   function youPart() {

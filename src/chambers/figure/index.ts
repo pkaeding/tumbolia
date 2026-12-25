@@ -4,7 +4,7 @@ import { machine, parse, Runner, sample } from '../../core/stoppers';
 import * as T from '../../core/tiling';
 import { flat } from '../../engine/ink';
 import type { Build } from '../../engine/kit';
-import { button, choice, h, readout } from '../../ui/dom';
+import { button, choice, h, readout, more } from '../../ui/dom';
 import { editor } from './editor';
 import { numbers, slab } from './shapes';
 
@@ -273,25 +273,25 @@ export const build: Build = (kit) => {
       const box = panel = h('div', {}), body = h('div', {}), note = readout('note', '');
       watchers.length = 0;
       const creatures = () => {
-        const size = () => { const a = T.area(T.tile(design, how, 0, 0)); note.set(`Gold ${a.toFixed(2)} and rose ${(2 - a).toFixed(2)}. Together, 2 squares, whatever you do.`); };
+        const size = () => { const a = T.area(T.tile(design, how, 0, 0)); note.set(`The gold tile covers ${a.toFixed(2)} squares and the rose one ${(2 - a).toFixed(2)}. Together they always make 2.`); };
         const e = editor(plate, () => design, () => how, (s, k, p) => { move(s, k, p); if (changed) cut(); });
         watchers.push(size, e.draw); size();
         const load = (d: T.Design) => { if (mine) { kit.letGo('a creature you made'); mine = false; } set(d); cells.forEach((c) => { c.told = null; }); };
-        return [e.el, note.el,
-          choice('how', 'Each row is made from the last by a', [['slide', 'slide'], ['glide', 'glide'], ['turn', 'half turn']], how, (v) => set(design, v)),
+        return [
           choice('up', 'Who stands up?', [['both', 'gold, then rose'], ['gold', 'gold'], ['rose', 'rose'], ['none', 'nobody']], up, (v) => { up = v; cells.forEach((c) => { c.told = null; }); if (v !== 'none') [0, 4, 7].forEach((n, k) => kit.sound.pluck((v === 'rose' ? 45 : 57) + n, kit.sound.now + k * 0.09, 1.2, 0.16)); }),
-          button('jerboa', 'Jerboa and traveller', () => load(T.JERBOA)), button('twins', 'Two the same', () => load(T.TWINS)), button('plain', 'Start from squares', () => load(T.PLAIN)), button('chance', 'Leave it to chance', () => load(T.chance(Math.random, 4))),
+          e.el, more('figure', 'More to play with', note.el, choice('how', 'How does one row make the next?', [['slide', 'slide it along'], ['glide', 'slide and flip'], ['turn', 'half turn']], how, (v) => set(design, v)),
+          button('jerboa', 'Jerboa and traveller', () => load(T.JERBOA)), button('twins', 'Two the same', () => load(T.TWINS)), button('plain', 'Start from squares', () => load(T.PLAIN)), button('chance', 'Leave it to chance', () => load(T.chance(Math.random, 4)))),
           button('gap', 'Touch the empty place', () => gap(0, 2))];
       };
       const sums = () => {
-        const tell = () => note.set(sieved === 1 ? 'Every tile is a number, winding outward from 1. Nothing has been made yet.' : done() ? `${count()} numbers were made, and stood up. The light comes through the ${cells.filter((c) => struckBy(c.n) === 0).length} that never were. Those are primes.` : `Multiples of ${sieved} are up. ${count()} numbers made so far.`);
-        const name = () => { go.textContent = done() ? 'All the made ones are up' : `Raise the multiples of ${nextPrime()}`; go.disabled = rest.disabled = done(); };
+        const tell = () => note.set(sieved === 1 ? 'Every tile is a number, winding outward from 1. None is standing yet.' : done() ? `${count()} numbers can be made by multiplying, and have stood up. Light comes through the other ${cells.filter((c) => struckBy(c.n) === 0).length}. Those are the primes.` : `Multiples of ${sieved} are up. ${count()} numbers are standing so far.`);
+        const name = () => { go.textContent = done() ? 'They are all up' : `Raise the multiples of ${nextPrime()}`; go.disabled = rest.disabled = done(); };
         const go = button('sieve', '', () => { strike(); name(); tell(); }), rest = button('rest', 'And all the rest', () => { while (!done()) strike(); name(); tell(); });
         name(); tell(); return [go, rest, button('again', 'Lay them down again', () => { sieved = 1; cells.forEach((c) => { c.lift = 0; }); name(); tell(); }), note.el];
       };
       const machines = () => {
         const n = (x: number) => x.toLocaleString('en-GB');
-        const tell = () => { const s = stopped(); note.set(steps === 0 ? `${bench.length} tiny computers, each about to start on an empty tape. A tile stands up when its computer stops.` : `Step ${n(steps)}. ${s} have stopped. ${bench.length - s} have not. ${quiet < steps / 4 && steps > 40 ? `Nobody new since step ${n(quiet)}. Will any of them ever stop?` : ''}`); go.textContent = running ? 'Stop them' : steps ? 'Go on' : 'Start them all'; };
+        const tell = () => { const s = stopped(); note.set(steps === 0 ? `${bench.length} tiny computers, each about to start. A tile stands up when its computer stops.` : `Step ${n(steps)}. ${s} have stopped. ${bench.length - s} have not. ${quiet < steps / 4 && steps > 40 ? `Nobody new since step ${n(quiet)}. Will any of them ever stop?` : ''}`); go.textContent = running ? 'Stop them' : steps ? 'Go on' : 'Start them all'; };
         const go = button('run', '', () => { running = !running; if (!running) kit.letGo(`${bench.length - stopped()} machines that had not stopped yet`); tell(); });
         refresh = tell; tell(); return [go, button('again', 'Begin again', () => { running = false; fresh(); tell(); }), note.el];
       };

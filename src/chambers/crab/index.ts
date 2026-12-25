@@ -4,7 +4,7 @@ import { homeAfter, place, strikes, type Crab, type Join, type Side } from '../.
 import { InkMaterial, flat } from '../../engine/ink';
 import type { Build } from '../../engine/kit';
 import type { P3, View } from '../../engine/journey';
-import { button, choice, h, readout, slider } from '../../ui/dom';
+import { button, choice, h, readout, slider, more } from '../../ui/dom';
 import { crab, sea } from './creatures';
 import { COUNT, frameAt, nearestNote, LANE, strip, type Shape } from './strip';
 
@@ -126,10 +126,10 @@ export const build: Build = (kit) => {
     controls() {
       label();
       return h('div', {}, go, rider, state.el, named.el,
-        choice('join', 'How the ends are joined', [['twist', 'Half twist'], ['plain', 'No twist'], ['cut', 'Cut open']], want, (v) => { if (v === 'cut' && want !== 'cut') kit.letGo('a join in a ribbon'); if (riding) stopRide(); want = v; kit.look(FLAT); }),
         choice('who', 'Who plays', [['both', 'Both'], ['first', 'Forwards'], ['second', 'Backwards']], who, (v) => { who = v; if (riding && !active(riding)) stopRide(); }),
-        slider('pace', 'Quavers a second', { min: 2, max: 16, step: 0.5, value: pace }, (v) => { pace = v; }),
-        slider('note', 'Hear one note', { min: 1, max: COUNT, value: 1, show: (v) => `${v} of ${COUNT}` }, (v) => sing(v - 1))
+        choice('join', 'How the ends are joined', [['twist', 'Half twist'], ['plain', 'No twist'], ['cut', 'Cut open']], want, (v) => { if (v === 'cut' && want !== 'cut') kit.letGo('a join in a ribbon'); if (riding) stopRide(); want = v; kit.look(FLAT); }),
+        more('crab', 'More to play with', slider('pace', 'Speed, in short notes a second', { min: 2, max: 16, step: 0.5, value: pace }, (v) => { pace = v; }),
+        slider('note', 'Hear one note', { min: 1, max: COUNT, value: 1, show: (v) => `${v} of ${COUNT}` }, (v) => sing(v - 1)))
       );
     },
     leave() { playing = false; riding = null; strolling = !kit.calm; clock = -1; },

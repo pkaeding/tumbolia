@@ -11,7 +11,7 @@ test('a number flies home, and the bell counts its steps', async ({ page }) => {
 });
 
 test('programs run, are refused, and can be stopped', async ({ page }) => {
-  const { fine } = await visit(page, 'halting'); await tab(page, 'play'); await pick(page, 'mode', 'program');
+  const { fine } = await visit(page, 'halting'); await tab(page, 'play'); await pick(page, 'mode', 'program'); await page.locator('.more summary').click();
   await toy(page, 'speed').fill('5'); await pick(page, 'ready', 'minus'); await toy(page, 'run').click();
   await expect(toy(page, 'out')).toContainText('Answer: 42', { timeout: 60_000 });
   await toy(page, 'source').fill('DEFINE NOTHING'); await toy(page, 'run').click(); await expect(toy(page, 'out')).toContainText('Line 1: expected PROCEDURE');

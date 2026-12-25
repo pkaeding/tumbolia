@@ -17,7 +17,11 @@ export async function frames(page: Page, n = 4) {
   await page.waitForFunction((x) => window.tumbolia.theatre.frames >= x, f + n, { timeout: 60_000 });
 }
 export const toy = (page: Page, id: string) => page.locator(`[data-toy="${id}"]`);
-export const tab = (page: Page, id: 'play' | 'why' | 'dig' | 'talk') => page.locator(`[data-tab="${id}"]`).click();
+export async function tab(page: Page, id: 'play' | 'why' | 'dig' | 'talk', unfold = true) {
+  await page.locator(`[data-tab="${id}"]`).click();
+  // Controls folded away for beginners are opened, so that tests can reach them.
+  if (unfold && id === 'play') await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLDetailsElement>('.panel .more')) d.open = true; });
+}
 /** Jump at once: slow machines need not watch the flight. */
 export const leap = (page: Page, by: number) => page.evaluate((x) => { const t = window.tumbolia.theatre; t.depth += x; t.goal = t.depth; }, by);
 /** Tap a point of the scene, given in the chamber's own units. */

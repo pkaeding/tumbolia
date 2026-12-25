@@ -27,6 +27,13 @@ export function choice<T extends string>(id: string, label: string, options: rea
     return h('label', {}, input, h('span', {}, text));
   }));
 }
+const opened = new Set<string>();
+/** Controls for whoever wants more, folded away until asked for. Stays as it was left. */
+export function more(id: string, label: string, ...kids: Child[]) {
+  const d: HTMLDetailsElement = h('details', { class: 'more', 'data-more': id, open: opened.has(id), ontoggle: () => { if (d.open) opened.add(id); else opened.delete(id); } },
+    h('summary', { onclick: () => requestAnimationFrame(() => d.open && d.scrollIntoView({ block: 'nearest' })) }, label), ...kids);
+  return d;
+}
 /** A line of text that is also read aloud when it changes. */
 export function readout(id: string, text = '') { const el = h('p', { class: 'readout', 'data-toy': id, role: 'status' }, text); return { el, set: (t: string) => { if (el.textContent !== t) el.textContent = t; } }; }
 /** A formal string, in type. */

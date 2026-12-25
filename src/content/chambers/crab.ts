@@ -3,13 +3,18 @@ export default {
   id: 'crab', name: 'The crab’s ribbon', strands: ['B', 'E'],
   wonder: 'Two crabs walk one ribbon in opposite directions, playing one tune. Watch the brass one until it comes back underneath.',
   seen: 'A great paper ribbon hangs in a dark sea, bent into a ring with one half twist. Bach’s notes stand up from it as raised blocks, and light as two clockwork crabs, one brass and one green with age, walk over them in opposite directions. Clusters of sponges stand like organ pipes on either side. In the middle a giant clam holds a glass pearl with another place inside it. Whatever floats on the right rises. Its mirror image on the left sinks.',
-  play: 'Press Play and hear both crabs at once. Tap any note. Then cut the ribbon, and join it again with and without the twist.',
+  idea: 'One tune can be its own partner, if a second player starts at the end and plays it backwards.',
+  play: [
+    'Press “Play”. The brass crab plays a tune forwards, while the green crab plays the same tune backwards.',
+    'Under “Who plays”, listen to each of them alone. Then hear how the two fit together.',
+    'Press “Ride with the brass crab”. Where are you after one lap?',
+  ],
   hint: 'Ride with the brass crab, and do not get off until it has truly come home. Once round is not enough.',
   why: [
-    'There is only one tune here. The brass crab reads it from the front, the green crab reads it from the end, and at every moment the two fit.',
-    'That is a crab canon. Bach wrote this one in 1747 for the King of Prussia. He wrote down a single line and left the players to discover that it is also its own companion.',
-    'The ribbon has half a twist in it, so it has one side and one edge. This is a Möbius band. Go once round and you are underneath where you began, and the tune is running the other way. Go round again and you are home. Without the twist, each crab keeps to one side and one part for ever.',
-    'You need not choose which of the two parts is the real one. Each is what the other looks like from the far end.',
+    'Say “never odd or even”, and then spell it from the far end. You get the same letters. Bach did something harder. His tune is not the same backwards, but if one person plays it forwards while another plays it backwards, the two make a duet.',
+    'He wrote it in 1747 for the King of Prussia, and put down only one line of notes. The players had to work out for themselves that the second part was the first part, read from the end. This is called a crab canon, because people used to say that crabs walk backwards.',
+    'The paper ribbon shows how the two parts join up. Take a strip of paper, give it half a twist and tape the ends together. Now it has only one side. (Try it, and run a pencil along the middle.) It is called a Möbius band. Follow the brass crab once round and it is underneath, going back over the tune. Once more round and it is home.',
+    'So which is the real tune, and which is the copy? Neither. Each is what the other one looks like from the far end.',
   ],
   ask: 'If a film of this sea were run backwards, how would you know?',
   dig: [

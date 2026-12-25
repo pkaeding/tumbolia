@@ -31,6 +31,12 @@ Fill the space: a main thing, something near, and something far that fades into 
 - `controls()` is built afresh each time Play opens, so read the present state. Every control has a `data-toy` id. Everything that can be done by touching the scene can also be done from the panel, because not everyone can see or point.
 
 ## Voice
+Write for someone who has never heard of any of this. Four places must need no background at all, and `tests/plain.test.ts` watches them:
+- `wonder`: makes you want to touch it.
+- `idea`: the whole chamber in one plain sentence. It opens Why.
+- `play`: three things to do, in order. Name controls in curly quotes exactly as they are written on them.
+- `why`: start from something the reader already knows (a biscuit cutter, a film with a dream in it), then the idea, then its name.
+Technical terms belong in Dig, and are explained there. In the Play panel, show what the three steps need and fold the rest into `more(...)`.
 Wonder first, plain words, short sentences, concrete things. British spelling. Show it, then name it. Speak to one curious person.
 No em dashes, no "not just X but Y", no "testament", "nestled", "mind-blowing", "delve", "tapestry".
 Nothing is copied from the book: no sentences, no dialogues, no figures. Credit ideas to who had them. Check facts; if you could not check one, leave it out. Links only to addresses you know are right.

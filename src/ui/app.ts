@@ -122,9 +122,9 @@ export class App {
   }
   private words(c: Chamber): Node[] {
     switch (this.tab) {
-      case 'play': return [h('p', {}, c.play), this.theatre.here?.controls?.() ?? '', c.hint ? this.hidden(c, c.hint) : ''].map((x) => (typeof x === 'string' ? document.createTextNode(x) : x));
-      case 'why': return [...text(c.why), h('p', { class: 'ask' }, c.ask)];
-      case 'dig': return [...text(c.dig), h('h2', {}, 'Where to go next'), h('ul', {}, ...c.sources.map((s) => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.title) : s.title)))];
+      case 'play': return [c.play.length > 1 ? h('ol', { class: 'steps' }, ...c.play.map((s) => h('li', {}, s))) : h('p', {}, c.play[0]!), this.theatre.here?.controls?.() ?? '', c.hint ? this.hidden(c, c.hint) : ''].map((x) => (typeof x === 'string' ? document.createTextNode(x) : x));
+      case 'why': return [...(c.idea ? [h('p', { class: 'idea' }, c.idea)] : []), ...text(c.why), h('p', { class: 'ask' }, c.ask)];
+      case 'dig': return [h('p', { class: 'deep' }, 'This is the deep end, for when you want more. Nothing else here depends on it.'), ...text(c.dig), h('h2', {}, 'Where to go next'), h('ul', {}, ...c.sources.map((s) => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.title) : s.title)))];
       case 'talk': return [h('h2', {}, c.dialogue.title), h('dl', {}, ...c.dialogue.lines.flatMap((l) => [h('dt', {}, l.who), h('dd', {}, l.says)])),
         h('details', {}, h('summary', {}, 'What was that dialogue doing?'), h('p', {}, c.dialogue.trick))];
       default: return [];

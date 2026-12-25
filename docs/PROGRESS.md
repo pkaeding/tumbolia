@@ -7,4 +7,4 @@
 - [x] Published to GitHub Pages
 - [ ] A last walk round the whole loop: pacing, wording, weight on small machines
 
-Not yet checked by anyone: the sound by ear, and speed on real phones and graphics cards.
+The owner has listened, and the sounds are good. Every chamber opens with one plain idea and three things to try. Not yet checked by anyone: speed on real phones and graphics cards.

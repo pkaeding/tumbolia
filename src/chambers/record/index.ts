@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as R from '../../core/record';
 import type { Build } from '../../engine/kit';
-import { button, choice, h, readout, slider } from '../../ui/dom';
+import { button, choice, h, readout, slider, more } from '../../ui/dom';
 import { force } from './burst';
 import { BED, PART, PLATTER, cutter, disc, phonograph } from './machines';
 import { crash, drone } from './noise';
@@ -31,7 +31,7 @@ export const build: Build = (kit) => {
   const own = (): R.Player => ({ ...design, arm: mode === 'escape' });
   function measured() {
     const p = own(), d = R.discFor(p, R.cut(R.steady(p), 300).hz), share = R.repertoire(p);
-    measure.set(`${d.strain >= 1 ? `Weakest at ${d.hz.toFixed(0)} hertz, in the ${NAME[d.aim]}.` : 'No tone can break it now.'} It plays ${share === 1 ? 'every record' : `${Math.floor(share * 100)} records in 100`} truly.`);
+    measure.set(`${d.strain >= 1 ? `Its weak spot is the ${NAME[d.aim]}, which shakes most at ${d.hz.toFixed(0)} swings a second.` : 'No tone can break it now.'} It plays ${share === 1 ? 'every record' : `${Math.floor(share * 100)} records in 100`} well.`);
     paint(); }
   function paint() {
     const c = curve.getContext('2d'), p = own(); if (!c) return; const W = 330, H = 120, y = (s: number) => H - 14 - Math.min(1, s / 3) * (H - 26), x = (hz: number) => (Math.log(hz / R.LOW) / Math.log(R.HIGH / R.LOW)) * W;
@@ -55,7 +55,7 @@ export const build: Build = (kit) => {
     aimed = mode === 'escape' && evaded; const m = mode === 'escape' ? R.escapist(design) : R.steady(design);
     // The first time, the Cutter looks at the escape artist as it stands. The second time it asks what it turns into.
     cut = aimed ? R.cut(m, 300) : R.cut(R.steady(design)); target = m(cut.hz); playing = R.run({ ...target, arm: mode === 'escape' }, cut.hz);
-    now = { is: 'cutting', t: 0 }; state.set(`Cutting ${cut.hz.toFixed(0)} hertz, for the ${NAME[cut.aim]}.`); label();
+    now = { is: 'cutting', t: 0 }; state.set(`Cutting a record of one note, ${cut.hz.toFixed(0)} swings a second. It is aimed at the ${NAME[cut.aim]}.`); label();
   }
   function halt() { sound?.stop(); sound = null; kit.letGo(`a record of ${cut.hz.toFixed(0)} hertz, not finished`); target = design; now = { is: 'mending', t: MEND }; state.set('Stopped, just in time.'); label(); }
   function burst() {
@@ -63,12 +63,12 @@ export const build: Build = (kit) => {
     const depth = Math.min(1, playing!.broke!.at / R.SWELL), gone = place.fragile(cut.hz, depth); gone.forEach((s) => { s.broken = true; }); wentToo = gone.length;
     const too = wentToo ? ` ${wentToo === 1 ? 'One glass' : `${wentToo} glasses`} on the shelves went with it.` : '';
     if (victim === 'cutter') { state.set('The Cutter has broken, with its own record half made.'); kit.letGo('the record that the Cutter could not finish'); kit.secret('You asked for the Cutter’s own record. It can cut the one that breaks anybody, except that one.'); }
-    else { state.set(`The ${NAME[playing!.broke!.name]} went first, at ${cut.hz.toFixed(0)} hertz, after ${playing!.broke!.at.toFixed(1)} seconds. The record is not even scratched.${too}`); kit.letGo(mode === 'escape' ? 'an escape artist' : `a player that shook at ${cut.hz.toFixed(0)} hertz`); }
+    else { state.set(`The ${NAME[playing!.broke!.name]} went first, after ${playing!.broke!.at.toFixed(1)} seconds. The record is not even scratched.${too}`); kit.letGo(mode === 'escape' ? 'an escape artist' : `a player that shook at ${cut.hz.toFixed(0)} hertz`); }
     label();
   }
   function survive() {
     sound?.stop(0.4); sound = null; const share = R.truth({ ...target, arm: mode === 'escape' }, cut.hz);
-    if (share < 0.75) state.set(`It survived, but it let only ${Math.round(share * 100)} per cent of the groove through. That was not the record. It cannot play that one.`);
+    if (share < 0.75) state.set(`It survived, but only ${Math.round(share * 100)} per cent of the note came out. It lived because it can’t really play that record.`);
     else if (mode === 'escape') { evaded = true; state.set('It read the record first, and turned into a player that this one cannot hurt. The Cutter is thinking.'); }
     else state.set('It survived, narrowly.');
     target = design; now = { is: 'mending', t: MEND }; label();
@@ -122,14 +122,17 @@ export const build: Build = (kit) => {
     },
     controls() {
       label(); measured(); const set = (k: keyof R.Design) => (v: number) => { design[k] = v; evaded = false; label(); measured(); };
-      return h('div', {}, go, state.el, measure.el, curve,
+      return h('div', {}, go, state.el, measure.el,
         slider('horn', 'Horn', { min: 0.4, max: 2.4, step: 0.02, value: design.horn, show: (v) => `${v.toFixed(2)} m` }, set('horn')),
         slider('plate', 'Glass plate', { min: 1, max: 6, step: 0.1, value: design.plate, show: (v) => `${v.toFixed(1)} mm` }, set('plate')),
-        slider('spring', 'Spring', { min: 2, max: 60, step: 1, value: design.spring, show: (v) => `${v} N/mm` }, set('spring')),
-        slider('box', 'Box', { min: 10, max: 80, step: 1, value: design.box, show: (v) => `${v} litres` }, set('box')),
         slider('felt', 'Felt', { min: 0, max: 100, step: 5, value: design.felt * 100, show: (v) => (v ? `${v}%` : 'none') }, (v) => set('felt')(v / 100)),
         choice('mode', 'What kind of player', [['steady', 'Steady'], ['escape', 'Escape artist']], mode, (v) => { if (now.is === 'cutting' || now.is === 'carrying' || now.is === 'playing') halt(); mode = v; evaded = false; label(); measured(); state.set(v === 'escape' ? 'This one reads each record before it plays, and rebuilds itself to suit.' : ''); }),
-        grid, button('self', 'Ask the Cutter for its own record', () => start('cutter')));
+        button('self', 'Ask the Cutter for its own record', () => start('cutter')),
+        more('record', 'More to play with',
+        slider('spring', 'Spring', { min: 2, max: 60, step: 1, value: design.spring, show: (v) => `${v} N/mm` }, set('spring')),
+        slider('box', 'Box', { min: 10, max: 80, step: 1, value: design.box, show: (v) => `${v} litres` }, set('box')),
+          h('p', {}, 'How hard each note shakes your player, from low notes on the left to high ones on the right. Where the line is highest, the Cutter aims.'), curve,
+          h('p', {}, 'Eight players down the side, and eight records along the top. A mark means that the record breaks the player. Record 5 was cut for player 5, and so on, so there is always a mark all the way down the diagonal.'), grid));
 
     },
     leave() { sound?.stop(); sound = null; if (now.is !== 'rest') { now = { is: 'rest' }; spread = 0; target = design; victim = 'player'; } },

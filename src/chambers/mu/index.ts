@@ -4,7 +4,7 @@ import { derive, moves, remainder, wellFormed, type Move } from '../../core/miu'
 import { eye } from '../../engine/journey';
 import { flat } from '../../engine/ink';
 import type { Build } from '../../engine/kit';
-import { button, h, readout, type } from '../../ui/dom';
+import { button, h, readout, type, more } from '../../ui/dom';
 import { FLOOR, grounds, PLINTH } from './grounds';
 import { Tree } from './tree';
 
@@ -97,16 +97,16 @@ export const build: Build = (kit) => {
     const end = [
       h('h2', {}, 'Can you make MU?'),
       gaveUp ? h('div', {}, h('p', { 'data-toy': 'reason' }, 'You stopped, and saw the garden from above. On each fruit the I’s now stand in threes, with what is left over in white. Rose fruit has one over. Gold has two. A fruit with none over would belong in the third bed, and no rule can make one, because doubling one gives two, and doubling two gives four, which is three and one.'),
-        button('threes', tree.revealed ? 'Show the strings' : 'Show the threes', () => { tree.reveal(!tree.revealed); refresh(); }), button('above', 'See it from above', () => kit.look({ focus: [1.5, -3.5, 1.5], yaw: 0, pitch: 1.02, dist: 37 })))
+        button('threes', tree.revealed ? 'Show the letters' : 'Show the threes', () => { tree.reveal(!tree.revealed); refresh(); }), button('above', 'See it from above', () => kit.look({ focus: [1.5, -3.5, 1.5], yaw: 0, pitch: 1.02, dist: 37 })))
         : h('div', {}, h('p', { 'data-toy': 'tally' }, quest || garden.tries ? tally() : 'It has only two letters. The first is there already.'),
           button('quest', 'Go and look at the plinth', () => { quest = true; kit.look({ focus: [PLINTH[0], FLOOR + 2.4, PLINTH[2]], yaw: 0.35, pitch: 0.28, dist: 13 }); refresh(); }), button('stop', 'I give up', stop))];
     where.replaceChildren(...(gaveUp ? end : []),
       h('p', { 'data-toy': 'chosen', style: 'font-size:1.35rem;overflow-wrap:anywhere;margin-bottom:.4em' }, type(f.text)),
-      h('div', { role: 'group', 'aria-label': `What the rules allow with ${f.text}` }, ...list.map((m) => { const [a, b, c] = marked(f.text, m); return h('button', { type: 'button', 'data-toy': `rule-${m.rule}-${m.at}`, title: `Gives ${m.result}`, style: 'display:block;text-align:left;width:100%;overflow-wrap:anywhere', onclick: () => apply(m) }, `${['', 'I', 'II', 'III', 'IV'][m.rule]}. ${RULES[m.rule]}: `, h('code', {}, a, h('u', { style: 'text-decoration-color:var(--accent);text-decoration-thickness:3px' }, b), c)); })),
-      button('unfold', 'Grow all of these', () => { if (!tree.busy) unfold(tree.chosen, true); }), button('undo', 'Undo', undo),
-      button('ripe', 'Find one that can bear', () => { const f = garden.ripe(); if (f) choose(f, `${f.text} has not borne all it can.`); }),
+      h('div', { role: 'group', 'aria-label': `What the rules allow with ${f.text}` }, ...list.map((m) => { const [a, b, c] = marked(f.text, m); return h('button', { type: 'button', 'data-toy': `rule-${m.rule}-${m.at}`, title: `Gives ${m.result}`, style: 'display:block;text-align:left;width:100%;overflow-wrap:anywhere', onclick: () => apply(m) }, `Rule ${m.rule}: ${RULES[m.rule]}: `, h('code', {}, a, h('u', { style: 'text-decoration-color:var(--accent);text-decoration-thickness:3px' }, b), c)); })),
+      button('unfold', 'Do all of these', () => { if (!tree.busy) unfold(tree.chosen, true); }), button('undo', 'Undo', undo),
+      more('mu', 'More to play with', button('ripe', 'Take me to one that can still grow', () => { const f = garden.ripe(); if (f) choose(f, `${f.text} has not borne all it can.`); }),
       button('closer', 'Look closer', () => { const p = garden.get(tree.chosen).p; kit.look({ focus: p, yaw: Math.atan2(p[0], p[2]) * 0.8, pitch: 0.12, dist: 8.5 }); }), button('whole', 'See the garden', () => kit.look(null)),
-      button('wild', wild ? 'Stop it growing' : 'Let it grow by itself', () => { wild = !wild; next = 0; note = wild ? 'It tries every rule on every string, and never tires.' : `${garden.fruits.size} strings hang on the tree. None is MU.`; refresh(); }), button('again', 'Begin again', again),
+      button('wild', wild ? 'Stop it growing' : 'Let it grow by itself', () => { wild = !wild; next = 0; note = wild ? 'It tries every rule on every string, and never tires.' : `${garden.fruits.size} strings hang on the tree. None is MU.`; refresh(); }), button('again', 'Begin again', again)),
       ...(gaveUp ? [] : end));
     if (held) (where.querySelector<HTMLElement>(`[data-toy="${held}"]`) ?? where.querySelector<HTMLElement>('button'))?.focus();
   }
@@ -117,8 +117,8 @@ export const build: Build = (kit) => {
     if (s.length > 60) { asked.append(h('p', {}, 'Sixty letters at most, please.')); return; }
     if (!d) { asked.append(h('p', {}, /^M[IU]*$/.test(s) ? 'No. It can never be grown, and that is certain. How could anyone know?' : 'No. Every string here has one M, at the front.')); return; }
     const colour = remainder(s) === 1 ? 'rose' : 'gold';
-    asked.append(h('p', {}, `Yes. It would be a ${colour} fruit. ${d.length === 1 ? 'It is the axiom.' : `Here is one way, in ${d.length - 1} ${d.length === 2 ? 'step' : 'steps'}. It may not be the shortest.`}`),
-      h('ol', { style: 'padding-left:0;list-style:none;overflow-wrap:anywhere', 'data-toy': 'derivation' }, ...d.map((l, i) => h('li', {}, h('code', {}, l), i ? ` by rule ${['', 'I', 'II', 'III', 'IV'][ruleFrom(d[i - 1]!, l) ?? 0]}` : ' to begin'))));
+    asked.append(h('p', {}, `Yes. It would be a ${colour} fruit. ${d.length === 1 ? 'It is where everything starts.' : `Here is one way, in ${d.length - 1} ${d.length === 2 ? 'step' : 'steps'}. It may not be the shortest.`}`),
+      h('ol', { style: 'padding-left:0;list-style:none;overflow-wrap:anywhere', 'data-toy': 'derivation' }, ...d.map((l, i) => h('li', {}, h('code', {}, l), i ? ` by rule ${ruleFrom(d[i - 1]!, l) ?? 0}` : ' to begin'))));
     if (there !== undefined) asked.append(button('find', 'It is on the tree. Show me', () => { choose(garden.get(there), `Here is ${s}.`); const p = garden.get(there).p; kit.look({ focus: p, yaw: Math.atan2(p[0], p[2]) * 0.8, pitch: 0.12, dist: 8.5 }); }));
   }
 
@@ -131,7 +131,7 @@ export const build: Build = (kit) => {
     },
     controls() {
       refresh(); const box = h('input', { type: 'text', 'data-toy': 'string', maxlength: 70, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
-      return h('div', {}, where, said.el, h('h2', {}, 'Could this be grown?'), h('form', { onsubmit: (e) => { e.preventDefault(); ask(box.value); } }, h('label', {}, 'Any string of M, I and U', box), h('button', { type: 'submit', 'data-toy': 'ask', style: 'margin-top:.5em' }, 'Ask')), asked);
+      return h('div', {}, where, said.el, more('mu-ask', 'Ask whether something could ever be grown', h('form', { onsubmit: (e) => { e.preventDefault(); ask(box.value); } }, h('label', {}, 'Any row of the letters M, I and U', box), h('button', { type: 'submit', 'data-toy': 'ask', style: 'margin-top:.5em' }, 'Ask')), asked));
     },
     leave() { wild = false; },
   };

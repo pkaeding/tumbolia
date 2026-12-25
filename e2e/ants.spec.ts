@@ -9,7 +9,7 @@ test('the colony answers, is scattered, heals, and loses its word only when the 
   await toy(page, 'ask').getByLabel('What are you?').check(); await live(page, 20); await expect(toy(page, 'says')).toContainText('WHOLE');
   await toy(page, 'rain').click(); await live(page, 1.5); await live(page, 22); await expect(toy(page, 'says')).toContainText('WHOLE');
   await toy(page, 'cull').click(); await live(page, 8); await expect(toy(page, 'says')).toContainText('WHOLE'); expect((await kept(page)).lost![0]!.what).toContain('ants');
-  await toy(page, 'scramble').click(); await live(page, 20); await expect(toy(page, 'says')).toContainText('cannot make anything');
+  await toy(page, 'scramble').click(); await live(page, 20); await expect(toy(page, 'says')).toContainText('cannot read them');
   await toy(page, 'scramble').click(); await live(page, 25); await expect(toy(page, 'says')).toContainText('WHOLE'); fine();
 });
 test('the levels go from one ant up, and far off it says one thing more', async ({ page }) => {

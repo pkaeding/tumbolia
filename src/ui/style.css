@@ -25,6 +25,8 @@ button:disabled { opacity: .45; cursor: default; }
 .tabs { display: flex; flex-wrap: wrap; margin-top: .3em; } .tabs button { margin-right: -1.5px; }
 .panel { overflow-y: auto; min-height: 0; margin-top: 18px; padding-right: 10px; scrollbar-width: thin; }
 .panel h2 { font-size: 1.35rem; margin: .4em 0 .6em; } .panel ul { padding-left: 1.1em; margin: 0 0 1em; }
+.panel .idea { font-size: 1.22rem; line-height: 1.35; font-weight: 600; } .panel .deep { font-style: italic; } .panel .steps { padding-left: 1.3em; margin: 0 0 1.1em; } .panel .steps li { margin-bottom: .45em; }
+.more, .hidden-here, .hidden-here p { scroll-margin: 12px; } .more { border-top: 1.5px solid; margin-top: .9em; padding-top: .6em; } .more summary { cursor: pointer; margin-bottom: .6em; }
 .panel .ask { font-style: italic; border-top: 1.5px solid var(--ink); padding-top: .7em; }
 .panel dl { margin: 0 0 1em; } .panel dt { font-weight: 600; } .panel dd { margin: 0 0 .7em; }
 .panel textarea, .panel input[type=text] { width: 100%; background: transparent; border: 1.5px solid var(--ink); padding: .5em; font-family: 'Courier Prime', monospace; }
