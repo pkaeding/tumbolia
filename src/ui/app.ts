@@ -1,5 +1,6 @@
 import type { Sound } from '../audio/sound';
 import { CHAMBERS } from '../content/order';
+import { TUMBOLIA } from '../content/tumbolia';
 import type { Chamber } from '../content/types';
 import { HOME, split, towards } from '../engine/journey';
 import type { Theatre } from '../engine/theatre';
@@ -28,7 +29,7 @@ export class App {
   private card = h('section', { class: 'card', 'aria-label': 'About this chamber' }, this.count, this.title, this.wonder, this.tabs, this.panel);
   private bar = h('nav', { class: 'bar', 'aria-label': 'Travel' },
     h('button', { type: 'button', class: 'in', onclick: () => this.theatre.inward() }, 'Further in'),
-    h('button', { type: 'button', class: 'out', onclick: () => this.theatre.outward() }, 'Back out'),
+    h('button', { type: 'button', class: 'out', onclick: () => (this.theatre.away ? this.theatre.slip(false) : this.theatre.outward()) }, 'Back out'),
     h('button', { type: 'button', class: 'mapper', onclick: () => this.map() }, 'Map'), this.soundButton);
   private toastTimer = 0;
 
@@ -40,8 +41,8 @@ export class App {
   start(theatre: Theatre, welcome: boolean) {
     this.theatre = theatre;
     theatre.onReady = () => { if (this.tab === 'play') this.fill(); };
-    this.pointers(); this.keys();
-    addEventListener('hashchange', () => { const id = parse(location.hash); if (id && id !== CHAMBERS[this.here]!.id) this.to(CHAMBERS.findIndex((c) => c.id === id)); });
+    this.pointers(); this.keys(); this.stillness();
+    addEventListener('hashchange', () => { const id = parse(location.hash); if (id && (this.theatre.away || id !== CHAMBERS[this.here]!.id)) this.to(CHAMBERS.findIndex((c) => c.id === id)); });
     if (welcome) this.welcome();
   }
   private welcome() {
@@ -59,19 +60,40 @@ export class App {
     this.soundButton.textContent = on ? 'Sound on' : 'Sound off'; this.soundButton.setAttribute('aria-pressed', String(on));
   }
 
-  arrive(i: number) {
-    this.here = i;
-    const c = CHAMBERS[i]!, s = document.documentElement.style, k = write((x) => { if (!x.been.includes(c.id)) x.been.push(c.id); });
+  /** Dress the page for a chamber. */
+  private dress(c: Chamber) {
+    this.chamber = c; const s = document.documentElement.style;
     s.setProperty('--paper', c.plate.paper); s.setProperty('--ink', c.plate.ink); s.setProperty('--accent', c.plate.accent);
     document.documentElement.classList.toggle('dark', c.plate.dark);
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', c.plate.paper);
     document.title = `${c.name} · Tumbolia`;
-    if (parse(location.hash) !== c.id) history.replaceState(null, '', link(c.id));
+    if (location.hash !== link(c.id)) history.replaceState(null, '', link(c.id));
     this.count.textContent = c.strands.map((x) => ({ G: 'Gödel', E: 'Escher', B: 'Bach' })[x]).join(' · ');
     this.title.textContent = c.name; this.wonder.textContent = c.wonder;
     this.canvas.setAttribute('aria-label', `${c.name}. ${c.seen}`);
     this.card.classList.remove('fresh'); void this.card.offsetWidth; this.card.classList.add('fresh');
     this.open(null); this.aloud.textContent = `${c.name}. ${c.wonder}`;
+  }
+  private chamber: Chamber = CHAMBERS[0]!;
+  drift(into: boolean) {
+    document.body.classList.toggle('drifting', into);
+    if (into) { write((k) => { k.tumbolia = true; }); this.dress(TUMBOLIA); }
+  }
+  /** Doing nothing, after enough has been let go, is the way to Tumbolia. */
+  private stillness() {
+    const LEAST = 3, AFTER = Number(new URLSearchParams(location.search).get('still') ?? 40) * 1000;
+    let since = performance.now(); const stir = () => { since = performance.now(); };
+    for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const) addEventListener(e, stir, { passive: true });
+    setInterval(() => {
+      if (document.hidden || document.querySelector('dialog[open]')) stir();
+      if (!this.theatre.away && performance.now() - since > AFTER && read().lost.length >= LEAST) { stir(); this.theatre.slip(true); }
+    }, 1000);
+  }
+
+  arrive(i: number) {
+    this.here = i; if (this.theatre?.away) return;
+    const c = CHAMBERS[i]!, k = write((x) => { if (!x.been.includes(c.id)) x.been.push(c.id); });
+    this.dress(c);
     // A lap is only a lap if every chamber was passed: `depth` has moved by a whole turn since we began.
     const { lap } = split(this.theatre.depth - this.began, CHAMBERS.length);
     if (Math.abs(lap) > this.lapsShown && k.been.length === CHAMBERS.length && lap !== 0) {
@@ -93,7 +115,7 @@ export class App {
     if (tab) this.fill();
   }
   private fill() {
-    const c = CHAMBERS[this.here]!; this.panel.replaceChildren(...this.words(c)); this.panel.scrollTop = 0;
+    const c = this.chamber; this.panel.replaceChildren(...this.words(c)); this.panel.scrollTop = 0;
   }
   private words(c: Chamber): Node[] {
     switch (this.tab) {
@@ -113,9 +135,9 @@ export class App {
     if (read().found.includes(id)) return;
     write((k) => { k.found.push(id); }); this.say(what, 9000);
   }
-  letGo(what: string) { write((k) => { k.lost.push({ what, from: CHAMBERS[this.here]!.id }); }); }
+  letGo(what: string) { write((k) => { k.lost.push({ what, from: this.chamber.id }); }); }
   to(i: number) { this.theatre.go(towards(this.theatre.depth, i, CHAMBERS.length)); }
-  private map() { const d = map(this.here, read(), (i) => this.to(i), () => d.remove()); this.root.append(d); d.showModal(); }
+  private map() { const d = map(this.theatre.away ? -1 : this.here, read(), (i) => (i < 0 ? this.theatre.slip(true) : this.to(i)), () => d.remove()); this.root.append(d); d.showModal(); }
 
   private pointers() {
     const c = this.canvas, down = new Map<number, { x: number; y: number }>(); let moved = 0, spread = 0;
@@ -139,7 +161,7 @@ export class App {
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
       const el = e.target as HTMLElement; if (el.closest('input, textarea, select, [contenteditable]')) return;
       const act: Record<string, () => void> = {
-        i: () => this.theatre.inward(), PageDown: () => this.theatre.inward(), o: () => this.theatre.outward(), PageUp: () => this.theatre.outward(),
+        i: () => this.theatre.inward(), PageDown: () => this.theatre.inward(), o: () => (this.theatre.away ? this.theatre.slip(false) : this.theatre.outward()), PageUp: () => (this.theatre.away ? this.theatre.slip(false) : this.theatre.outward()),
         m: () => this.map(), h: () => document.body.classList.toggle('bare'), s: () => this.sounds(!this.sound.on), Escape: () => { this.open(null); this.theatre.look(null); this.theatre.settle(); },
       };
       if (el === this.canvas || el === document.body) Object.assign(act, {

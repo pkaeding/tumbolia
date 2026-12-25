@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CHAMBERS } from '../content/order';
+import { TUMBOLIA } from '../content/tumbolia';
 import { RADIUS, type Chamber } from '../content/types';
 import type { Sound } from '../audio/sound';
 import { InkMaterial } from './ink';
@@ -9,6 +10,7 @@ import { domeMaterial, printPass, screenPass, skinMaterial } from './passes';
 
 const builders = import.meta.glob<{ build: Build }>('../chambers/*/index.ts');
 const N = CHAMBERS.length;
+const IDLE = { yaw: 0, pitch: 0 };
 const at = (i: number) => ((i % N) + N) % N;
 const railOf = (c: Chamber): Rail => ({ seed: c.seed, seedRadius: c.seedRadius, radius: RADIUS, home: c.home });
 
@@ -24,6 +26,8 @@ export interface Hooks {
   say(text: string): void; letGo(what: string): void; secret(text: string, chamber: string): void;
   /** The visitor is now in this chamber. */
   arrive(chamber: number, lap: number): void;
+  /** Into Tumbolia, or out of it. */
+  drift(into: boolean): void;
 }
 
 export class Theatre {
@@ -68,9 +72,9 @@ export class Theatre {
   }
 
   // --- rooms ---------------------------------------------------------------
-  private room(i: number): Room {
-    const old = this.rooms[i]; if (old) return old;
-    const chamber = CHAMBERS[i]!, next = CHAMBERS[at(i + 1)]!, p = chamber.plate;
+  private room(i: number): Room { return (this.rooms[i] ??= this.make(CHAMBERS[i]!, CHAMBERS[at(i + 1)]!)); }
+  private make(chamber: Chamber, next: Chamber): Room {
+    const p = chamber.plate;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
     scene.fog = new THREE.Fog(p.paper, 40, 120);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), domeMaterial(p));
@@ -86,7 +90,6 @@ export class Theatre {
     skin.position.set(...chamber.seed); scene.add(skin);
     const room: Room = { chamber, scene, camera, sun, skin, live: null, haze: [38, 118], taps: new Map(), ready: false };
     room.taps.set(skin, () => this.inward());
-    this.rooms[i] = room;
     void this.fill(room);
     return room;
   }
@@ -100,7 +103,7 @@ export class Theatre {
         ink: (o) => new InkMaterial(room.chamber.plate, o),
         mesh: (g, m, to = room.scene) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; to.add(x); return x; },
         tap: (o, fn) => { room.taps.set(o, fn); },
-        look: (v) => { if (this.rooms[this.current] === room) this.look(v); },
+        look: (v) => { if (this.now === room) this.look(v); },
         haze: (a, b) => { room.haze = [a, b]; },
         say: this.hooks.say, secret: (t) => this.hooks.secret(t, room.chamber.id), letGo: this.hooks.letGo,
       };
@@ -108,16 +111,39 @@ export class Theatre {
     }
     room.ready = true;
     room.sun.shadow.needsUpdate = true;
-    if (this.rooms[this.current] === room) this.onReady?.();
+    if (this.now === room) this.onReady?.();
   }
   /** Called when the chamber the visitor is in has finished building. */
   onReady: (() => void) | null = null;
-  get here(): Live | null { return this.rooms[this.current]?.live ?? null; }
-  get ready() { return !!this.rooms[this.current]?.ready; }
+  private get now() { return this.elsewhere ?? this.rooms[this.current]; }
+  get here(): Live | null { return this.now?.live ?? null; }
+  get ready() { return !!this.now?.ready; }
+
+  // --- Tumbolia, which is not on the way to anywhere ------------------------
+  private elsewhere: Room | null = null;
+  private lost: Room | null = null;
+  private shut = 0;
+  private wanted: boolean | null = null;
+  get away() { return this.elsewhere !== null; }
+  /** Dim the world, and open it again in Tumbolia, or back where the visitor was. */
+  slip(into: boolean) { if (into !== this.away) this.wanted = into; }
+  private slipping(dt: number) {
+    if (this.wanted === null) { this.shut = Math.max(0, this.shut - dt / 2.4); return; }
+    this.shut = Math.min(1, this.shut + dt / (this.wanted ? 3.2 : 1.1));
+    if (this.shut < 1) return;
+    if (this.wanted && !this.lost) this.lost = this.make(TUMBOLIA, CHAMBERS[0]!);
+    if (this.wanted && !this.lost!.ready) return;
+    this.now?.live?.leave?.();
+    this.elsewhere = this.wanted ? this.lost : null; this.wanted = null; this.special = null;
+    this.turn = { yaw: 0, pitch: 0 }; this.goal = this.depth;
+    if (this.elsewhere) { this.elsewhere.skin.visible = false; this.elsewhere.taps.delete(this.elsewhere.skin); this.hooks.drift(true); }
+    else { this.hooks.drift(false); this.hooks.arrive(this.current, split(this.depth, N).lap); }
+    this.onReady?.();
+  }
 
   // --- moving --------------------------------------------------------------
-  scroll(by: number) { this.look(null); this.pace = 1; this.goal = clamp(this.goal + by, this.depth - 0.9, this.depth + 0.9); }
-  go(depth: number) { this.look(null); this.goal = depth; this.pace = Math.max(1, Math.abs(depth - this.depth) * 0.75); }
+  scroll(by: number) { if (this.away) { this.slip(false); return; } this.look(null); this.pace = 1; this.goal = clamp(this.goal + by, this.depth - 0.9, this.depth + 0.9); }
+  go(depth: number) { this.slip(false); this.look(null); this.goal = depth; this.pace = Math.max(1, Math.abs(depth - this.depth) * 0.75); }
   inward() { this.go(Math.floor(this.depth - HOME + 1e-3) + 1 + HOME); }
   outward() { this.go(Math.ceil(this.depth - HOME - 1e-3) - 1 + HOME); }
   look(v: View | null) {
@@ -151,8 +177,9 @@ export class Theatre {
     for (const k of ['x', 'y'] as const) this.shift[k] += (this.shiftGoal[k] - this.shift[k]) * (1 - Math.exp(-dt * 4));
   }
   private view(chamber: number, u: number): View {
-    const before = CHAMBERS[at(chamber - 1)]!.home;
-    let v = rail(railOf(CHAMBERS[chamber]!), u, before);
+    return this.orbit(rail(railOf(CHAMBERS[chamber]!), u, CHAMBERS[at(chamber - 1)]?.home ?? IDLE));
+  }
+  private orbit(v: View): View {
     if (this.special) {
       const w = ease(this.special.weight), s = this.special.view;
       v = {
@@ -194,15 +221,15 @@ export class Theatre {
     const fog = room.scene.fog as THREE.Fog, back = Math.max(0, d - RADIUS);
     fog.near = back + room.haze[0]; fog.far = back + room.haze[1];
   }
-  private draw(level: number, i: number, pos: THREE.Vector3, quat: THREE.Quaternion) {
-    const room = this.room(i), L = this.levels[level]!, c = room.chamber, r = this.renderer;
+  private draw(level: number, room: Room, i: number, pos: THREE.Vector3, quat: THREE.Quaternion) {
+    const L = this.levels[level]!, c = room.chamber, r = this.renderer;
     this.aim(room, pos, quat);
     const seed = room.skin.position, k = RADIUS / c.seedRadius, u = room.skin.material.uniforms;
     const inner = pos.clone().sub(seed).multiplyScalar(k), gap = inner.length() / RADIUS;
     // Draw the inside only when its window is big enough to look into.
     const shown = c.seedRadius / Math.max(0.01, pos.distanceTo(seed)) > (level === 0 ? 0.012 : 0.12);
-    const deeper = level + 1 < (this.quality.deep ? 3 : 2) && shown;
-    if (deeper) this.draw(level + 1, at(i + 1), inner, quat);
+    const deeper = level + 1 < (this.quality.deep ? 3 : 2) && shown && room.skin.visible;
+    if (deeper) this.draw(level + 1, this.room(at(i + 1)), at(i + 1), inner, quat);
     this.aim(room, pos, quat);
     u.uHas!.value = deeper ? 1 : 0; u.tInner!.value = deeper ? this.levels[level + 1]!.done.texture : null;
     u.uRes!.value.set(L.raw.width, L.raw.height); u.uTime!.value = this.hooks.calm ? 0 : this.clock;
@@ -219,7 +246,7 @@ export class Theatre {
   }
 
   frame(dt: number) {
-    this.clock += dt; this.step(dt);
+    this.clock += dt; this.step(dt); this.slipping(dt);
     const { chamber, u, lap } = split(this.depth, N);
     if (chamber !== this.current) {
       this.rooms[this.current]?.live?.leave?.();
@@ -227,11 +254,13 @@ export class Theatre {
       this.hooks.arrive(chamber, lap);
       if (this.rooms[chamber]?.ready) this.onReady?.();
     }
-    const v = this.view(chamber, u), e = eye(v);
+    const v = this.elsewhere ? this.orbit(TUMBOLIA.home) : this.view(chamber, u), e = eye(v);
     const pos = new THREE.Vector3(...e), m = new THREE.Matrix4().lookAt(pos, new THREE.Vector3(...v.focus), new THREE.Vector3(0, 1, 0));
     const quat = new THREE.Quaternion().setFromRotationMatrix(m);
-    for (const [i, here] of [[chamber, true], [at(chamber + 1), false]] as const) this.room(i).live?.update?.(dt, this.clock, here);
-    this.draw(0, chamber, pos, quat);
+    if (this.elsewhere) this.elsewhere.live?.update?.(dt, this.clock, true);
+    else for (const [i, here] of [[chamber, true], [at(chamber + 1), false]] as const) this.room(i).live?.update?.(dt, this.clock, here);
+    this.draw(0, this.elsewhere ?? this.room(chamber), chamber, pos, quat);
+    this.screen.uniforms.uShut!.value = ease(this.shut);
     this.quad.material = this.screen; this.screen.uniforms.tColor!.value = this.levels[0]!.done.texture;
     this.renderer.setRenderTarget(null); this.renderer.render(this.quad, this.flatCam);
     this.frames++;
@@ -246,7 +275,7 @@ export class Theatre {
 
   // --- touching ------------------------------------------------------------
   private hit(x: number, y: number) {
-    const room = this.rooms[this.current]; if (!room) return null;
+    const room = this.now; if (!room) return null;
     const b = this.canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((x - b.left) / b.width) * 2 - 1, 1 - ((y - b.top) / b.height) * 2), room.camera);
     ray.params.Line.threshold = 0.15;
@@ -262,7 +291,7 @@ export class Theatre {
   hoverAt(x: number, y: number) { const h = this.hit(x, y); this.hot = h && h.on === h.room.skin ? h.room : null; return !!h; }
   /** Where a point of the current chamber is on the page. For tests and labels. */
   project(p: readonly [number, number, number]) {
-    const c = this.rooms[this.current]!.camera, v = new THREE.Vector3(...p).project(c), b = this.canvas.getBoundingClientRect();
+    const c = this.now!.camera, v = new THREE.Vector3(...p).project(c), b = this.canvas.getBoundingClientRect();
     return { x: b.left + ((v.x + 1) / 2) * b.width, y: b.top + ((1 - v.y) / 2) * b.height, front: v.z < 1 };
   }
 }

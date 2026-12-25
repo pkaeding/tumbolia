@@ -19,7 +19,7 @@ const first = Math.max(0, CHAMBERS.findIndex((c) => c.id === parse(location.hash
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 try {
   const theatre = new Theatre(canvas, {
-    sound, calm, say: (t) => app.say(t), letGo: (w) => app.letGo(w), secret: (t, id) => app.secret(t, id), arrive: (i) => app.arrive(i),
+    sound, calm, say: (t) => app.say(t), letGo: (w) => app.letGo(w), secret: (t, id) => app.secret(t, id), arrive: (i) => app.arrive(i), drift: (x) => app.drift(x),
   }, q === 'low' || q === 'medium' || q === 'high' ? (q as Quality['name']) : null, first + HOME);
   app.began = first + HOME;
   app.start(theatre, !query.has('in'));
