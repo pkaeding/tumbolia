@@ -71,7 +71,7 @@ h3 { font: 400 1.5rem/1.1 Gloock, serif; margin: 0; }
   :root { font-size: 16px; }
   .card { left: 18px; right: 18px; width: auto; bottom: calc(74px + env(safe-area-inset-bottom)); max-height: 56dvh; } .card h1 { font-size: 2rem; } .card .wonder { font-size: 1.02rem; margin-bottom: .5em; } .card.open .wonder, .card.open .count { display: none; } .card.open h1 { font-size: 1.4rem; }
   .bar { left: 18px; right: 18px; bottom: calc(16px + env(safe-area-inset-bottom)); } .bar button { flex: 1; margin-left: -1.5px; padding: .3em; white-space: nowrap; font-size: .92rem; } .tabs button { flex: 1; padding: .3em; }
-  .ring { --r: min(37vw, 38vh); } .ring li { left: calc(var(--x) * var(--r)); } .ring li { top: calc(var(--y) * var(--r) * 1.55); } .ring button { width: 92px; font-size: .82rem; } .ring i { width: 34px; height: 34px; }
+  .ring { --r: min(37vw, 38vh); } .ring li { left: calc(var(--x) * var(--r)); } .ring li { top: calc(var(--y) * min(66vw, 41vh)); } .ring button { width: 92px; font-size: .82rem; } .ring i { width: 34px; height: 34px; } .map h2 { font-size: 1.45rem; } .map p { max-width: 11em; font-size: .9rem; }
 }
 @media (max-height: 480px) and (min-width: 600px) { .card { width: 44vw; bottom: 16px; right: auto; max-height: calc(100dvh - 32px); } .card h1 { font-size: 1.5rem; } .card .wonder { font-size: .95rem; } .bar { left: auto; right: 16px; bottom: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }

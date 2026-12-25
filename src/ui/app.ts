@@ -100,7 +100,7 @@ export class App {
     const { lap } = split(this.theatre.depth - this.began, CHAMBERS.length);
     if (Math.abs(lap) > this.lapsShown && k.been.length === CHAMBERS.length && lap !== 0) {
       this.lapsShown = Math.abs(lap); write((x) => { x.laps++; });
-      this.say(lap > 0 ? 'You have been here before. You only ever went inward.' : 'You have been here before. You only ever went outward.', 9000);
+      this.say(lap > 0 ? 'You have been here before. You only ever went inward.' : 'You have been here before. You only ever went outward.', 9000, true);
     }
   }
   /** Set by main, before the first frame. */
@@ -130,13 +130,17 @@ export class App {
       default: return [];
     }
   }
-  say(what: string, ms = 5000) {
+  private hush = 0;
+  /** `keep` holds the floor: nothing said in the meantime replaces it. */
+  say(what: string, ms = 5000, keep = false) {
+    if (!keep && performance.now() < this.hush) { this.aloud.textContent = what; return; }
+    if (keep) this.hush = performance.now() + ms;
     this.toast.textContent = what; this.toast.hidden = false; this.aloud.textContent = what;
     clearTimeout(this.toastTimer); this.toastTimer = window.setTimeout(() => { this.toast.hidden = true; }, ms);
   }
   secret(what: string, id: string) {
     if (read().found.includes(id)) return;
-    write((k) => { k.found.push(id); }); this.say(what, 9000);
+    write((k) => { k.found.push(id); }); this.say(what, 9000, true);
   }
   letGo(what: string) { write((k) => { k.lost.push({ what, from: this.chamber.id }); }); }
   to(i: number) { this.theatre.go(towards(this.theatre.depth, i, CHAMBERS.length)); }

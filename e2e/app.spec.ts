@@ -63,3 +63,16 @@ for (const phone of [false, true]) test(`every layer passes an accessibility che
   }
   const box = (await page.locator('.card').boundingBox())!; expect(box.y).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(phone ? 390 : 1280);
 });
+for (const [width, height] of [[1280, 800], [390, 844], [360, 640]] as const) test(`the map: nothing on it touches anything else, at ${width} by ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await page.addInitScript(() => localStorage.setItem('tumbolia', JSON.stringify({ been: ['crab'], found: ['crab', 'halting', 'record'], lost: [], tumbolia: true })));
+  const { fine } = await visit(page, 'rising'); await page.keyboard.press('m');
+  expect(await page.evaluate(() => {
+    const box = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return { name: e.textContent!, r: r.getBoundingClientRect() }; };
+    const all = [...document.querySelectorAll('.map h2, .map p, .map .nowhere, .map .close, .ring span:not(.aloud), .ring i')].map((e) => (e.tagName === 'I' ? { name: `dot of ${e.parentElement!.textContent}`, r: e.getBoundingClientRect() } : box(e)));
+    const bad = all.filter(({ r }) => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).map((a) => `${a.name} is off the edge`);
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => { if (a.r.left < b.r.right && b.r.left < a.r.right && a.r.top < b.r.bottom && b.r.top < a.r.bottom) bad.push(`${a.name} / ${b.name}`); }));
+    return bad;
+  })).toEqual([]);
+  fine();
+});
