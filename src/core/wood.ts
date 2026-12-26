@@ -12,6 +12,12 @@ export function working(a: readonly number[], deep: number, name: string, n: num
   for (let k = 1; k <= deep; k++) { const left = deep - k; steps.push(`${n} - ${`${name}(`.repeat(left)}${path[k]}${')'.repeat(left)}`); }
   steps.push(String(a[n])); return steps.join(' = ');
 }
+/** The same sum in words, which can be followed with a finger from branch to branch. */
+export function inWords(a: readonly number[], deep: number, n: number): string {
+  if (n < 2) return 'The counting begins at 1, so 1 has nothing to hang from.';
+  const path = lookups(a, deep, n), hang = path.slice(1).map((to, k) => (to === path[k] ? `${to} hangs from itself.` : `${path[k]} hangs from ${to}.`));
+  return `Where does ${n} hang? One less is ${n - 1}. ${hang.join(' ')} Take ${path.at(-1)} from ${n} and you get ${a[n]}. So ${n} hangs from ${a[n]}.`;
+}
 export interface Twig { n: number; parent: number; /** Which child of its parent, and out of how many. */ turn: number; of: number; level: number }
 /** The tree above `root`, `levels` high, in the order the numbers come. Every twig but the first hangs from its value. */
 export function grow(a: readonly number[], root: number, levels: number): Twig[] {

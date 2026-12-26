@@ -17,7 +17,7 @@ const railOf = (c: Chamber): Rail => ({ seed: c.seed, seedRadius: c.seedRadius, 
 interface Room {
   chamber: Chamber; scene: THREE.Scene; camera: THREE.PerspectiveCamera; sun: THREE.DirectionalLight;
   skin: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
-  live: Live | null; haze: [number, number]; taps: Map<THREE.Object3D, (t: Touch) => void>; ready: boolean;
+  live: Live | null; haze: [number, number]; taps: Map<THREE.Object3D, (t: Touch) => void>; ready: boolean; /** Its code could not be fetched. */ failed?: boolean;
 }
 interface Level { raw: THREE.WebGLRenderTarget; done: THREE.WebGLRenderTarget }
 
@@ -28,6 +28,8 @@ export interface Hooks {
   arrive(chamber: number, lap: number): void;
   /** Into Tumbolia, or out of it. */
   drift(into: boolean): void;
+  /** The picture cannot be mended from here: the page has to be loaded afresh. */
+  stuck(): void;
 }
 
 export class Theatre {
@@ -69,7 +71,14 @@ export class Theatre {
     this.depth = this.goal = start;
     this.resize();
     addEventListener('resize', () => this.resize());
+    // A sleeping computer may take the graphics card away. three.js draws everything again if it is given back.
+    canvas.addEventListener('webglcontextlost', () => { this.blind = 0; });
+    canvas.addEventListener('webglcontextrestored', () => { this.blind = null; for (const r of this.rooms) if (r) r.sun.shadow.needsUpdate = true; this.resize(); });
   }
+  /** Seconds in view with no graphics card, or null if all is well. */
+  private blind: number | null = null;
+  /** Is there anything to see? Nobody should be able to touch what is not shown. */
+  get dark() { return this.blind !== null || this.shut > 0.6; }
 
   // --- rooms ---------------------------------------------------------------
   private room(i: number): Room { return (this.rooms[i] ??= this.make(CHAMBERS[i]!, CHAMBERS[at(i + 1)]!)); }
@@ -90,7 +99,7 @@ export class Theatre {
     skin.position.set(...chamber.seed); scene.add(skin);
     const room: Room = { chamber, scene, camera, sun, skin, live: null, haze: [38, 118], taps: new Map(), ready: false };
     room.taps.set(skin, () => this.inward());
-    void this.fill(room);
+    this.fill(room).catch((e) => { console.warn('Could not load', chamber.id, e); room.failed = true; });
     return room;
   }
   private async fill(room: Room) {
@@ -126,13 +135,18 @@ export class Theatre {
   private wanted: boolean | null = null;
   get away() { return this.elsewhere !== null; }
   /** Dim the world, and open it again in Tumbolia, or back where the visitor was. */
-  slip(into: boolean) { if (into !== this.away) this.wanted = into; }
+  slip(into: boolean) { this.wanted = into === this.away ? null : into; }
+  /** Fetch the other chambers while there is nothing better to do, so that a new edition of the site, or a lost connection, finds them here already. */
+  async stock() { for (const load of Object.values(builders)) await load().catch(() => {}); }
   private slipping(dt: number) {
+    if (this.wanted) {
+      // Never dim the world before there is somewhere to go.
+      this.lost ??= this.make(TUMBOLIA, CHAMBERS[0]!);
+      if (this.lost.failed) { this.lost = null; this.wanted = null; this.hooks.say('The way is shut just now. Load the page again, and it may open.'); } else if (!this.lost.ready) return;
+    }
     if (this.wanted === null) { this.shut = Math.max(0, this.shut - dt / 2.4); return; }
     this.shut = Math.min(1, this.shut + dt / (this.wanted ? 3.2 : 1.1));
     if (this.shut < 1) return;
-    if (this.wanted && !this.lost) this.lost = this.make(TUMBOLIA, CHAMBERS[0]!);
-    if (this.wanted && !this.lost!.ready) return;
     this.now?.live?.leave?.();
     this.elsewhere = this.wanted ? this.lost : null; this.wanted = null; this.special = null;
     this.turn = { yaw: 0, pitch: 0 }; this.goal = this.depth;
@@ -246,6 +260,8 @@ export class Theatre {
   }
 
   frame(dt: number) {
+    if (this.blind !== null) { this.blind += dt; if (this.blind > 5) { this.blind = -60; this.hooks.stuck(); } return; }
+    if (this.now?.failed) { this.now.failed = false; this.hooks.stuck(); }
     this.clock += dt; this.step(dt); this.slipping(dt);
     const { chamber, u, lap } = split(this.depth, N);
     if (chamber !== this.current) {
@@ -275,7 +291,7 @@ export class Theatre {
 
   // --- touching ------------------------------------------------------------
   private hit(x: number, y: number) {
-    const room = this.now; if (!room) return null;
+    const room = this.now; if (!room || this.dark) return null;
     const b = this.canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((x - b.left) / b.width) * 2 - 1, 1 - ((y - b.top) / b.height) * 2), room.camera);
     ray.params.Line.threshold = 0.15;

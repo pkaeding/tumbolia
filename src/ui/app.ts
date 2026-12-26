@@ -25,7 +25,9 @@ export class App {
   private tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Layers' });
   private panel = h('section', { class: 'panel', hidden: true, tabindex: '0', 'aria-label': 'What you opened' });
   private aloud = h('div', { class: 'aloud', 'aria-live': 'polite' });
-  private toast = h('p', { class: 'toast', hidden: true });
+  private message = h('p', {});
+  private offer = h('button', { type: 'button', class: 'offer', hidden: true, onclick: () => { this.unsay(); this.theatre.slip(true); } }, 'Follow them');
+  private toast = h('div', { class: 'toast', hidden: true }, h('div', {}, this.message, this.offer), h('button', { type: 'button', 'aria-label': 'Close this message', onclick: () => this.unsay() }, '×'));
   private soundButton = h('button', { type: 'button', onclick: () => this.sounds(!this.sound.on) });
   private card = h('section', { class: 'card', 'aria-label': 'About this chamber' }, this.count, this.title, this.wonder, this.tabs, this.panel);
   private bar = h('nav', { class: 'bar', 'aria-label': 'Travel' },
@@ -33,7 +35,7 @@ export class App {
     h('button', { type: 'button', class: 'out', onclick: () => (this.theatre.away ? this.theatre.slip(false) : this.theatre.outward()) }, 'Back out'),
     h('button', { type: 'button', class: 'mapper', onclick: () => this.map() }, 'Map'), this.soundButton,
     h('button', { type: 'button', class: 'who', 'aria-label': 'About this place', onclick: () => { const d = about(() => d.remove()); this.root.append(d); d.showModal(); } }, '?'));
-  private toastTimer = 0;
+  private said = 0;
 
   constructor(private root: HTMLElement, private canvas: HTMLCanvasElement, private sound: Sound) {
     root.append(this.card, this.bar, this.toast, this.aloud);
@@ -74,6 +76,8 @@ export class App {
     this.title.textContent = c.name; this.wonder.textContent = c.wonder;
     this.canvas.setAttribute('aria-label', `${c.name}. ${c.seen}`);
     this.card.classList.remove('fresh'); void this.card.offsetWidth; this.card.classList.add('fresh');
+    // What was said in the last chamber stays there, unless it was a parting word.
+    if (performance.now() - this.said > 1500) this.unsay();
     this.open(null); this.aloud.textContent = `${c.name}. ${c.wonder}`;
   }
   private chamber: Chamber = CHAMBERS[0]!;
@@ -81,14 +85,23 @@ export class App {
     document.body.classList.toggle('drifting', into);
     if (into) { write((k) => { k.tumbolia = true; }); this.dress(TUMBOLIA); }
   }
-  /** Doing nothing, after enough has been let go, is the way to Tumbolia. */
+  /** The world cannot be drawn. Load the page afresh, which keeps the place and the notes, but not over and over. */
+  stuck() {
+    const KEY = 'tumbolia-afresh', last = Number(sessionStorage.getItem(KEY) ?? 0);
+    if (Date.now() - last > 60_000) { sessionStorage.setItem(KEY, String(Date.now())); location.reload(); }
+    else this.say('This place could not be drawn. Check your connection, and then load the page again.', 20_000, true);
+  }
+  /** Doing nothing, after enough has been let go, shows the way to Tumbolia. It is only ever an offer: nobody is moved who did not ask to be. */
   private stillness() {
     const LEAST = 3, AFTER = Number(new URLSearchParams(location.search).get('still') ?? 40) * 1000;
     let since = performance.now(); const stir = () => { since = performance.now(); };
     for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const) addEventListener(e, stir, { passive: true });
-    setInterval(() => {
-      if (document.hidden || document.querySelector('dialog[open]')) stir();
-      if (!this.theatre.away && performance.now() - since > AFTER && read().lost.length >= LEAST) { stir(); this.theatre.slip(true); }
+    const watch = setInterval(() => {
+      // Somebody with a panel or a message open is reading. Leave them be.
+      if (document.hidden || this.theatre.away || this.tab || !this.toast.hidden || document.querySelector('dialog[open]')) stir();
+      if (performance.now() - since < AFTER || read().lost.length < LEAST) return;
+      clearInterval(watch); this.say('It is quiet. The things you let go of have drifted off somewhere.');
+      this.offer.hidden = false;
     }, 1000);
   }
 
@@ -136,12 +149,13 @@ export class App {
   }
   private hush = 0;
   /** `keep` holds the floor: nothing said in the meantime replaces it. */
+  /** Say something over the picture. It stays until it is closed, or something else is said, or the visitor goes elsewhere: people read, and think, at their own pace. With `keep`, nothing lesser may replace it for `ms`. */
   say(what: string, ms = 5000, keep = false) {
     if (!keep && performance.now() < this.hush) { this.aloud.textContent = what; return; }
     if (keep) this.hush = performance.now() + ms;
-    this.toast.textContent = what; this.toast.hidden = false; this.aloud.textContent = what;
-    clearTimeout(this.toastTimer); this.toastTimer = window.setTimeout(() => { this.toast.hidden = true; }, ms);
+    this.message.textContent = what; this.offer.hidden = true; this.toast.classList.toggle('long', what.length > 80); this.toast.hidden = false; this.aloud.textContent = what; this.said = performance.now();
   }
+  unsay() { this.toast.hidden = true; this.hush = 0; }
   secret(what: string, id: string) {
     if (read().found.includes(id)) return;
     const k = write((x) => { x.found.push(id); }), last = id !== 'tumbolia' && secrets(k) === CHAMBERS.length;
@@ -175,7 +189,7 @@ export class App {
       const el = e.target as HTMLElement; if (el.closest('input, textarea, select, [contenteditable]')) return;
       const act: Record<string, () => void> = {
         i: () => this.theatre.inward(), PageDown: () => this.theatre.inward(), o: () => (this.theatre.away ? this.theatre.slip(false) : this.theatre.outward()), PageUp: () => (this.theatre.away ? this.theatre.slip(false) : this.theatre.outward()),
-        m: () => this.map(), h: () => document.body.classList.toggle('bare'), s: () => this.sounds(!this.sound.on), Escape: () => { this.open(null); this.theatre.look(null); this.theatre.settle(); },
+        m: () => this.map(), h: () => document.body.classList.toggle('bare'), s: () => this.sounds(!this.sound.on), Escape: () => { this.unsay(); this.open(null); this.theatre.look(null); this.theatre.settle(); },
       };
       if (el === this.canvas || el === document.body) Object.assign(act, {
         ArrowUp: () => this.theatre.scroll(0.08), ArrowDown: () => this.theatre.scroll(-0.08), ArrowLeft: () => this.theatre.drag(24, 0), ArrowRight: () => this.theatre.drag(-24, 0),

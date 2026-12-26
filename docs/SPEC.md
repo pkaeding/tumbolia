@@ -30,8 +30,8 @@ and either way you come home. No screen says so until it has happened to you onc
 
 **Tumbolia** is not on the map. Things a visitor stops, deletes or blows out are kept
 there. It is reached by letting go: when you have let enough things go and then do nothing
-for a while, the world dims and you are in it. Everything you lost is there, drifting. It
-appears on the map afterwards.
+for a while, you are offered the way in. It is only an offer: nobody is moved who did not ask
+to be. Everything you lost is there, drifting. It appears on the map afterwards.
 
 ## What you do here
 - **Move.** Drag to look, scroll or pinch to go in and out. "Further in" and "Back out"

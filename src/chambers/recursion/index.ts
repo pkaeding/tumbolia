@@ -118,13 +118,13 @@ export const build: Build = (kit) => {
   function touch(n: number) {
     chosen = n; const v = a(), scale = [0, 2, 4, 7, 9]; if (n < 1) return;
     const path = W.lookups(v, deep, n); path.push(v[n]!, n);
-    for (const t of trees) for (const x of path) t.light(x);
+    for (const t of trees) t.light(...path);
     path.slice(0, 5).forEach((x, k) => kit.sound.pluck(at(stack.key) + 12 + scale[x % 5]! + 12 * (Math.floor(x / 5) % 2), kit.sound.now + k * 0.12, 0.9, 0.15));
-    saying = `${W.working(v, deep, NAMES[deep]!, n)}. So ${n} hangs from ${v[n]}.`; kit.say(saying); refresh?.();
+    saying = `${W.working(v, deep, NAMES[deep]!, n)}. So ${n} hangs from ${v[n]}.`; kit.say(W.inWords(v, deep, n)); refresh?.();
   }
   /** The tree in the glass has numbers of its own, and a rule nobody here will tell you. */
   function glimpse(n: number, node: Node) {
-    chosen = n; for (const t of trees) { t.light(n); t.light(node.parent); } const below = trees[1]!.nodes.find((x) => x.n === node.parent);
+    chosen = n; for (const t of trees) t.light(n, node.parent); const below = trees[1]!.nodes.find((x) => x.n === node.parent);
     kit.sound.pluck(at(stack.key) + 12 + [0, 2, 4, 7, 9][n % 5]!, undefined, 0.9, 0.15); if (below) kit.sound.pluck(at(stack.key) + [0, 2, 4, 7, 9][below.n % 5]!, kit.sound.now + 0.14, 1.2, 0.15);
     saying = below ? `In the mirror, ${node.label} hangs from ${below.label}. By what rule?` : 'This is where the mirrored tree begins.'; kit.say(saying); refresh?.();
   }
@@ -164,6 +164,6 @@ export const build: Build = (kit) => {
       return h('div', {}, in1, in2, in3, back, note.el, open, key.el, more('recursion', 'More about the numbers on the tree', grown,
         choice('rule', 'How many times does the rule for the tree ask itself?', RULES, String(deep) as '2', (v) => { if (stack.depth) reset(); rule(Number(v)); told = `The rule now asks itself ${RULES[deep - 1]![1].split(':')[0]}. Watch what grows.`; last = 0; refresh?.(); })));
     },
-    leave() { reset(); refresh = null; },
+    leave() { for (const t of trees) t.light(); reset(); refresh = null; },
   };
 };

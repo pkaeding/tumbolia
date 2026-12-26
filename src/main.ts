@@ -19,11 +19,12 @@ const first = Math.max(0, CHAMBERS.findIndex((c) => c.id === parse(location.hash
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 try {
   const theatre = new Theatre(canvas, {
-    sound, calm, say: (t) => app.say(t), letGo: (w) => app.letGo(w), secret: (t, id) => app.secret(t, id), arrive: (i) => app.arrive(i), drift: (x) => app.drift(x),
+    sound, calm, say: (t) => app.say(t), letGo: (w) => app.letGo(w), secret: (t, id) => app.secret(t, id), arrive: (i) => app.arrive(i), drift: (x) => app.drift(x), stuck: () => app.stuck(),
   }, q === 'low' || q === 'medium' || q === 'high' ? (q as Quality['name']) : null, first + HOME);
   app.began = first + HOME;
   app.start(theatre, !query.has('in'));
   addEventListener('pointerdown', () => { if (sound.on && navigator.userActivation?.hasBeenActive) sound.wake(); });
+  setTimeout(() => void theatre.stock(), 6000);
   let last = performance.now();
   const loop = (t: number) => { requestAnimationFrame(loop); const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; theatre.frame(dt); };
   requestAnimationFrame(loop);

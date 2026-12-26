@@ -6,6 +6,7 @@ import * as T from '../src/core/wood';
 
 describe('trees', () => {
   it('nesting twice is G, three times is H, once is halving', () => { expect(T.nest(2, 400)).toEqual(S.G(400)); expect(T.nest(3, 400)).toEqual(S.H(400)); T.nest(1, 400).forEach((x, n) => expect(x).toBe(Math.ceil(n / 2))); });
+  it('says its working in words', () => { expect(T.inWords(S.G(20), 2, 14)).toBe('Where does 14 hang? One less is 13. 13 hangs from 8. 8 hangs from 5. Take 5 from 14 and you get 9. So 14 hangs from 9.'); expect(T.inWords(S.G(20), 2, 2)).toContain('1 hangs from itself.'); expect(T.inWords(S.G(20), 2, 1)).toContain('begins'); });
   it('shows its working', () => { expect(T.working(S.G(20), 2, 'G', 14)).toBe('G(14) = 14 - G(G(13)) = 14 - G(8) = 14 - 5 = 9'); expect(T.lookups(S.G(20), 2, 14)).toEqual([13, 8, 5]); });
   it('grows Fibonacci levels from 3', () => { const t = T.grow(S.G(700), 3, 8); expect(Array.from({ length: 9 }, (_, l) => t.filter((x) => x.level === l).length)).toEqual([1, 2, 3, 5, 8, 13, 21, 34, 55]); });
   it('has a branch that is the whole tree again', () => {

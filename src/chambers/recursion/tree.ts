@@ -41,7 +41,7 @@ export class Tree {
   nodes: Node[] = []; shown = 0;
   private grown = new Float32Array(0);
   private wood!: THREE.InstancedMesh; private beads!: THREE.InstancedMesh; private leaves!: THREE.InstancedMesh; private text: ReturnType<typeof numbers> | null = null; private named: Node[] = [];
-  private lit = new Map<number, number>();
+  private lit = new Map<number, number>(); private held = new Set<number>(); private shone = true;
   constructor(inks: { wood: THREE.Material; bead: THREE.Material; leaf: THREE.Material }, private colours: { fork: THREE.Color; one: THREE.Color; leaves: THREE.Color[]; ink: string; hot: THREE.Color }, readonly glass: boolean, private levels: number) {
     this.group.add(this.bough); this.bough.matrixAutoUpdate = false; this.group.scale.x = glass ? -1 : 1;
     const make = (g: THREE.BufferGeometry, m: THREE.Material) => { const x = new THREE.InstancedMesh(g, m, 420); x.count = 0; x.frustumCulled = false; x.castShadow = true; x.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 60); this.bough.add(x); return x; };
@@ -49,7 +49,7 @@ export class Tree {
   }
   /** Plant the tree of `a` from `root`. Twigs above level `kept` have still to grow. */
   plant(a: readonly number[], root: number, levels: number, kept: number, text: (m: THREE.Mesh | null) => void) {
-    this.levels = levels; this.nodes = lay(a, root, levels, this.glass).slice(0, 420); this.shown = this.nodes.length; this.lit.clear();
+    this.levels = levels; this.nodes = lay(a, root, levels, this.glass).slice(0, 420); this.shown = this.nodes.length; this.lit.clear(); this.held.clear();
     this.grown = Float32Array.from(this.nodes, (n) => (n.level <= kept ? 1 : 0)); this.bough.matrix.identity();
     this.wood.count = this.beads.count = this.nodes.length; let l = 0;
     this.nodes.forEach((n) => { if (n.level === levels) l++; }); this.leaves.count = l;
@@ -57,8 +57,8 @@ export class Tree {
     if (this.text) { this.text.mesh.geometry.dispose(); this.text.material.map?.dispose(); this.text.material.dispose(); }
     this.text = numbers(this.named.map((n) => n.label), 1); this.text.material.color.set(this.colours.ink); text(this.text.mesh); this.dress();
   }
-  /** Light a number up, by its place in the real tree. */
-  light(n: number) { this.lit.set(n, 1); }
+  /** Light these numbers up, by their places in the real tree, until others are chosen. */
+  light(...all: number[]) { this.shone = false; this.held = new Set(all); for (const n of all) this.lit.set(n, 1); }
   private dress() {
     let l = 0; const c = new THREE.Color();
     this.nodes.forEach((n, k) => { this.beads.setColorAt(k, c.copy(n.copy ? this.colours.fork : this.colours.one).lerp(this.colours.hot, this.lit.get(n.n) ?? 0)); if (n.level === this.levels) this.leaves.setColorAt(l++, this.colours.leaves[n.n % this.colours.leaves.length]!); });
@@ -77,7 +77,7 @@ export class Tree {
       if (n.level === this.levels) { const w = calm ? 0 : Math.sin(t * 1.3 + k) * 0.12; this.leaves.setMatrixAt(l++, place.copy(M).multiply(S.makeRotationZ(w)).multiply(new THREE.Matrix4().makeScale(e * 1.5, e * 1.5, e * 1.5))); }
     });
     for (const m of [this.wood, this.beads, this.leaves]) m.instanceMatrix.needsUpdate = true;
-    if (this.lit.size) { for (const [n, v] of this.lit) { const w = v - dt * 0.35; if (w <= 0) this.lit.delete(n); else this.lit.set(n, w); } this.dress(); }
+    if ([...this.lit.keys()].some((n) => !this.held.has(n)) || (this.held.size && !this.shone)) { this.shone = true; for (const [n, v] of this.lit) { if (this.held.has(n)) continue; const w = v - dt * 0.35; if (w <= 0) this.lit.delete(n); else this.lit.set(n, w); } this.dress(); }
     this.still = !moving;
     // Numbers face whoever is reading.
     this.group.updateMatrixWorld(); const face = new THREE.Matrix4().extractRotation(camera.matrixWorld); q.setFromRotationMatrix(face);
