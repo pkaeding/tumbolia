@@ -12,7 +12,7 @@ import { link, parse } from './route';
 
 type Tab = 'play' | 'why' | 'dig' | 'talk';
 const TABS: [Tab, string][] = [['play', 'Play'], ['why', 'Why'], ['dig', 'Dig'], ['talk', 'Listen in']];
-const text = (lines: string[]) => lines.map((l) => (l.startsWith('> ') ? h('pre', {}, l.slice(2)) : h('p', {}, l)));
+const text = (lines: string[]) => lines.map((l) => (l.startsWith('> ') ? h('pre', {}, l.slice(2)) : l.startsWith('# ') ? h('h2', {}, l.slice(2)) : h('p', {}, l)));
 
 /** Everything on the page that is not the picture. */
 export class App {

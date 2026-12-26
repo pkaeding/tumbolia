@@ -11,6 +11,7 @@ export interface Dialogue {
 }
 export interface Source { title: string; url?: string }
 /** One paragraph. A leading "> " marks a line in a formal system, set in type. */
+/** Paragraphs. One that begins “> ” is a formula or a listing, and one that begins “# ” is a heading. */
 export type Text = string[];
 
 /** Everything about a chamber that is words, colour or position. The scene is in src/chambers/<id>.ts. */

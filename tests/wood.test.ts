@@ -1,3 +1,4 @@
+import { CHAMBERS } from '../src/content/order';
 import { describe, expect, it } from 'vitest';
 import { bands, fluxes } from '../src/core/butterfly';
 import * as S from '../src/core/sequences';
@@ -6,6 +7,12 @@ import * as T from '../src/core/wood';
 
 describe('trees', () => {
   it('nesting twice is G, three times is H, once is halving', () => { expect(T.nest(2, 400)).toEqual(S.G(400)); expect(T.nest(3, 400)).toEqual(S.H(400)); T.nest(1, 400).forEach((x, n) => expect(x).toBe(Math.ceil(n / 2))); });
+  it('is what the words under Dig say it is', () => {
+    const g = S.G(400), q = S.Q(12), dig = CHAMBERS.find((c) => c.id === 'recursion')!.dig.join('\n');
+    expect([g[7], g[4], g[8]]).toEqual([4, 3, 5]); expect(dig).toContain('7 hangs from 4'); for (let n = 1; n <= 400; n++) expect(g[n]).toBe(Math.floor((n + 1) / 1.618034));
+    const storeys = [3]; for (const size of [2, 3, 5, 8]) { const from = storeys.at(-1)! + 1, next = g.map((v, n) => [v, n]).filter(([v, n]) => n! >= from && storeys.slice(-({ 2: 1, 3: 2, 5: 3, 8: 5 }[size]!)).includes(v!)).map(([, n]) => n!); expect(next).toHaveLength(size); storeys.push(...next); }
+    expect(q.slice(1, 8)).toEqual([1, 1, 2, 3, 3, 4, 5]); expect(q[7 - q[5]!]! + q[7 - q[6]!]!).toBe(5); expect([q[7 - 3], q[7 - 4]]).toEqual([3, 2]);
+  });
   it('says its working in words', () => { expect(T.inWords(S.G(20), 2, 14)).toBe('Where does 14 hang? One less is 13. 13 hangs from 8. 8 hangs from 5. Take 5 from 14 and you get 9. So 14 hangs from 9.'); expect(T.inWords(S.G(20), 2, 2)).toContain('1 hangs from itself.'); expect(T.inWords(S.G(20), 2, 1)).toContain('begins'); });
   it('shows its working', () => { expect(T.working(S.G(20), 2, 'G', 14)).toBe('G(14) = 14 - G(G(13)) = 14 - G(8) = 14 - 5 = 9'); expect(T.lookups(S.G(20), 2, 14)).toEqual([13, 8, 5]); });
   it('grows Fibonacci levels from 3', () => { const t = T.grow(S.G(700), 3, 8); expect(Array.from({ length: 9 }, (_, l) => t.filter((x) => x.level === l).length)).toEqual([1, 2, 3, 5, 8, 13, 21, 34, 55]); });
