@@ -21,6 +21,10 @@ test('primes are left, and machines stop or do not', async ({ page }) => {
   const { fine } = await visit(page, 'figure'); await tab(page, 'play'); const a = await thumb(page);
   await toy(page, 'floor').locator('[value=numbers]').click(); await expect(toy(page, 'sieve')).toHaveText('Raise the multiples of 2'); await toy(page, 'sieve').click(); await expect(toy(page, 'sieve')).toHaveText('Raise the multiples of 3');
   await toy(page, 'rest').click(); await expect(toy(page, 'note')).toContainText('Those are the primes'); await frames(page, 20); expect(differ(a, await thumb(page))).toBeGreaterThan(5);
-  await toy(page, 'floor').locator('[value=machines]').click(); await toy(page, 'run').click(); await expect(toy(page, 'note')).toContainText('Nobody new since step', { timeout: 90_000 });
+  await toy(page, 'floor').locator('[value=machines]').click();
+  const doing = toy(page, 'doing'), lamps = toy(page, 'lamps'); await toy(page, 'step').click(); await expect(doing).toContainText('Step 1. The lamp was off.'); await expect(lamps.locator('.here')).toHaveCount(1);
+  await toy(page, 'walk').click(); await expect(doing).toContainText('said stop', { timeout: 60_000 }); await expect(toy(page, 'step')).toBeDisabled(); await expect(lamps).toContainText('●');
+  await toy(page, 'other').click(); await toy(page, 'other').click(); await expect(doing).toContainText('47,176,870'); await expect(toy(page, 'step')).toBeEnabled();
+  await toy(page, 'run').click(); await expect(toy(page, 'note')).toContainText('Nobody new since step', { timeout: 90_000 });
   await toy(page, 'run').click(); expect((await kept(page)).lost!.at(-1)!.what).toContain('had not stopped'); fine();
 });

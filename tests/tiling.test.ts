@@ -49,6 +49,11 @@ describe('the spiral', () => {
   it('strikes out what is made and leaves the primes', () => { for (let n = 2; n < 900; n++) expect(struckBy(n) === 0).toBe(isPrime(n)); expect(struckBy(91)).toBe(7); expect(struckBy(1)).toBe(1); });
 });
 describe('little machines', () => {
+  it('can be followed step by step, from where the head began', () => {
+    const r = new Runner(parse('1RB1LB_1LA1RZ')), seen: number[] = []; while (!r.stopped) { expect(r.next.write).toBe(1); r.run(1); seen.push(r.place); }
+    expect(seen).toEqual([1, 0, -1, -2, -1, 0]); expect([-3, -2, -1, 0, 1, 2].map((p) => r.mark(p))).toEqual([0, 1, 1, 1, 1, 0]);
+    const far = new Runner(parse('1RA1RA')); far.run(500); expect(far.place).toBe(500); expect(far.mark(0)).toBe(1); expect(far.mark(500)).toBe(0);
+  });
   const stops = (t: string) => { const r = new Runner(parse(t)); r.run(5e7); return [r.stopped, r.steps, r.ones]; };
   it('two states: six steps, four ones', () => expect(stops('1RB1LB_1LA1RZ')).toEqual([true, 6, 4]));
   it('four states: 107 steps, thirteen ones', () => expect(stops('1RB1LB_1LA0LC_1RZ1LD_1RD0RA')).toEqual([true, 107, 13]));

@@ -159,7 +159,18 @@ export const build: Build = (kit) => {
   const CHAMPION = '4,1', bench: { c: Cell; run: Runner }[] = []; let running = false, steps = 0, quiet = 0;
   function fresh() {
     bench.length = 0; steps = quiet = 0; let k = 0;
-    for (const c of cells) if (Math.abs(c.i) <= 7 && c.j >= -3 && c.j <= 5 && !clear(c)) { c.lift = 0; bench.push({ c, run: new Runner(`${c.i},${c.j}` === CHAMPION ? parse('1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA') : machine(sample(k++, 5), 5)) }); }
+    for (const c of cells) if (Math.abs(c.i) <= 7 && c.j >= -3 && c.j <= 5 && !clear(c)) { c.lift = 0; bench.push({ c, run: new Runner(`${c.i},${c.j}` === CHAMPION ? parse(CHAMP) : machine(sample(k++, 5), 5)) }); }
+  }
+  /** One machine, slow enough to follow: one that soon stops, one that has not stopped yet, and the slowest that ever does. */
+  const SHOWN = [23, 21, -1], CHAMP = '1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA';
+  const shown = (k: number) => new Runner(SHOWN[k]! < 0 ? parse(CHAMP) : machine(sample(SHOWN[k]!, 5), 5));
+  let which = 0, one = shown(0), walking = false, wait = 0, left = -4, did = '', walked: (() => void) | null = null;
+  function walk() {
+    if (one.stopped) return; const r = one.next, was = one.mark(one.place), k = one.steps + 1; one.run(1);
+    left = Math.max(one.place - 8, Math.min(one.place, left));
+    did = `Step ${k}. The lamp was ${was ? 'on' : 'off'}. It ${r.write === was ? 'left it alone' : r.write ? 'switched it on' : 'switched it off'} and stepped ${r.right ? 'right' : 'left'}.${one.stopped ? ' Then its instructions said stop.' : ''}`;
+    if (one.stopped) { walking = false; kit.sound.pluck(69, undefined, 1.6, 0.25); } else kit.sound.tick(0.06, r.write ? 900 : 600);
+    walked?.();
   }
   const stopped = () => bench.filter((b) => b.run.stopped).length;
   function work(dt: number) {
@@ -251,6 +262,7 @@ export const build: Build = (kit) => {
     update(dt, t, here) {
       active = here; dt = Math.min(dt, 0.05);
       if (changed) cut();
+      if (walking && here && floor === 'machines' && (wait += dt) > 0.3) { wait = 0; walk(); }
       if (running && here) { work(dt); tick += dt; if (tick > 0.15) { tick = 0; refresh?.(); } }
       const glow = floor === 'numbers' && done() ? 1 : 0; light += (glow - light) * (1 - Math.exp(-dt * 2.5)); under.color.lerpColors(underDark, underLight, light);
       const dusk = floor === 'numbers' ? 1 : 0; dim += (dusk - dim) * (1 - Math.exp(-dt * 3));
@@ -291,13 +303,25 @@ export const build: Build = (kit) => {
       };
       const machines = () => {
         const n = (x: number) => x.toLocaleString('en-GB');
-        const tell = () => { const s = stopped(); note.set(steps === 0 ? `${bench.length} tiny computers, each about to start. A tile stands up when its computer stops.` : `Step ${n(steps)}. ${s} have stopped. ${bench.length - s} have not. ${quiet < steps / 4 && steps > 40 ? `Nobody new since step ${n(quiet)}. Will any of them ever stop?` : ''}`); go.textContent = running ? 'Stop them' : steps ? 'Go on' : 'Start them all'; };
+        const tell = () => { const s = stopped(); note.set(steps === 0 ? `None of the ${bench.length} has started yet.` : `Step ${n(steps)}. ${s} have stopped and stood up. ${bench.length - s} are still working. ${quiet < steps / 4 && steps > 40 ? `Nobody new since step ${n(quiet)}. Will any of them ever stop?` : ''}`); go.textContent = running ? 'Pause them' : steps ? 'Go on' : 'Start them all'; };
         const go = button('run', '', () => { running = !running; if (!running) kit.letGo(`${bench.length - stopped()} machines that had not stopped yet`); tell(); });
-        refresh = tell; tell(); return [go, button('again', 'Begin again', () => { running = false; fresh(); tell(); }), note.el];
+        const lamps = h('p', { class: 'lamps', role: 'img', 'data-toy': 'lamps' }), doing = h('p', { 'data-toy': 'doing', style: 'min-height:4.2em;margin-bottom:.4em' });
+        const step = button('step', 'One step', () => { walking = false; walk(); }), let_ = button('walk', '', () => { walking = !walking; wait = 0; walked?.(); });
+        walked = () => {
+          const at = Array.from({ length: 9 }, (_, k) => left + k);
+          lamps.replaceChildren(...at.map((p) => h('span', { class: `${one.mark(p) ? 'lit' : ''}${p === one.place ? ' here' : ''}` }, one.mark(p) ? '●' : '○')));
+          lamps.setAttribute('aria-label', `Nine lamps: ${at.map((p) => (one.mark(p) ? 'on' : 'off') + (p === one.place ? ', and the computer is here' : '')).join('; ')}`);
+          doing.textContent = did || (SHOWN[which]! < 0 ? 'This one does stop, at step 47,176,870. At this speed that takes more than five months.' : 'The box shows which lamp it is looking at.');
+          step.disabled = let_.disabled = one.stopped; let_.textContent = walking ? 'Pause' : 'Let it run';
+        };
+        const other = button('other', 'Watch another', () => { which = (which + 1) % SHOWN.length; one = shown(which); walking = false; left = -4; did = ''; walked?.(); }); walked();
+        refresh = tell; tell(); return [h('p', {}, `Under ${bench.length} of these tiles there is a very small computer. All it has is a row of lamps and a short list of instructions. It looks at one lamp, switches it on or off, and steps left or right. Then it does the same again, until an instruction says stop. Here is one of them.`),
+          lamps, doing, step, let_, other, h('h2', {}, 'Which ones will ever stop?'), h('p', {}, 'Start them all. When a computer stops, its tile stands up. If a tile stays down, its computer may never stop. Or it may only be slow, and from outside you can’t tell which.'),
+          go, button('again', 'Begin again', () => { running = false; fresh(); tell(); }), note.el];
       };
-      const fill = () => { watchers.length = 0; refresh = null; body.replaceChildren(...(floor === 'creatures' ? creatures() : floor === 'numbers' ? sums() : machines())); };
+      const fill = () => { watchers.length = 0; refresh = walked = null; walking = false; body.replaceChildren(...(floor === 'creatures' ? creatures() : floor === 'numbers' ? sums() : machines())); };
       fill(); box.append(choice('floor', 'What is on the floor?', [['creatures', 'Creatures'], ['numbers', 'Numbers'], ['machines', 'Machines']], floor, (v) => { begin(v); fill(); }), body); return box;
     },
-    leave() { active = false; if (floor !== 'creatures') begin('creatures'); running = false; held = -1; },
+    leave() { active = false; if (floor !== 'creatures') begin('creatures'); running = walking = false; held = -1; },
   };
 };

@@ -16,7 +16,7 @@ export const parse = (text: string): Rule[] => [...text.replace(/_/g, '').matchA
 
 export class Runner {
   steps = 0; stopped = false;
-  private tape = new Uint8Array(64); private at = 32; private state = 0;
+  private tape = new Uint8Array(64); private at = 32; private state = 0; private start = 32;
   constructor(private rules: readonly Rule[]) {}
   /** Up to this many steps more. Says whether it has now stopped. */
   run(most: number): boolean {
@@ -24,10 +24,16 @@ export class Runner {
       const r = this.rules[this.state * 2 + this.tape[this.at]!]!;
       this.tape[this.at] = r.write; this.at += r.right ? 1 : -1; this.steps++;
       if (r.next < 0) this.stopped = true; else this.state = r.next;
-      if (this.at < 0 || this.at >= this.tape.length) { const wide = new Uint8Array(this.tape.length * 3), by = this.tape.length; wide.set(this.tape, by); this.at += by; this.tape = wide; }
+      if (this.at < 0 || this.at >= this.tape.length) { const wide = new Uint8Array(this.tape.length * 3), by = this.tape.length; wide.set(this.tape, by); this.at += by; this.start += by; this.tape = wide; }
     }
     return this.stopped;
   }
+  /** Where the head is, counted from where it began. */
+  get place() { return this.at - this.start; }
+  /** The mark at a place, counted the same way. */
+  mark(place: number): 0 | 1 { return (this.tape[this.start + place] ?? 0) as 0 | 1; }
+  /** What it will do next. */
+  get next(): Rule { return this.rules[this.state * 2 + this.tape[this.at]!]!; }
   get ones() { return this.tape.reduce((s, x) => s + x, 0); }
 }
 /** A spread of machine numbers, the same every time. */
