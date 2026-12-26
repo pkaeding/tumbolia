@@ -11,8 +11,8 @@ test('the world does not go dark when there is nowhere to go', async ({ page }) 
   await page.getByRole('button', { name: 'Follow them' }).click(); await expect(page.locator('.toast')).toContainText('The way is shut', { timeout: 30_000 }); expect(await shut(page)).toBe(0); await expect(page.locator('body.drifting')).toHaveCount(0);
 });
 test('nobody is interrupted while they are reading', async ({ page }) => {
-  await lose(page); await page.goto('/?q=low&in&still=2#/rising'); await ready(page, 'rising'); await tab(page, 'why');
-  await page.waitForTimeout(6000); expect(await shut(page)).toBe(0); await expect(page.locator('.idea')).toBeVisible(); await expect(page.locator('.toast')).toBeHidden();
+  await lose(page); await page.goto('/?q=low&in&still=8#/rising'); await ready(page, 'rising'); await tab(page, 'why');
+  await page.waitForTimeout(12_000); expect(await shut(page)).toBe(0); await expect(page.locator('.idea')).toBeVisible(); await expect(page.locator('.toast')).toBeHidden();
 });
 for (const id of ['rising', 'mirror']) test(`${id} is drawn again when the graphics card is taken away and given back`, async ({ page }) => {
   await visit(page, id); await frames(page, 5); const before = await thumb(page);

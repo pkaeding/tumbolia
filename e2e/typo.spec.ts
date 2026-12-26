@@ -11,6 +11,10 @@ test('a strand makes its machine, and the machine copies the strand; one letter 
   const before = await thumb(page); await toy(page, 'step').click(); await live(page, 1); expect(differ(before, await thumb(page))).toBeGreaterThan(0.2);
   await toy(page, 'run').click(); await live(page, 8); await expect(toy(page, 'made')).toContainText('CAA, GATTA');
   await toy(page, 'copier').click(); await toy(page, 'run').click(); await live(page, 8); await expect(toy(page, 'made')).toContainText('has made a copy of itself');
+  // The other copier, made longer, is a dead end, and says so.
+  await toy(page, 'copier-2').click(); await toy(page, 'longer').click(); await toy(page, 'run').click(); await live(page, 8); await expect(toy(page, 'made')).toContainText('Try the same with the other');
+  // Pressed twice, it is still the same strand.
+  await toy(page, 'copier').click(); await toy(page, 'copier').click(); await expect(toy(page, 'strand')).toHaveValue('CAAAAAAACGTTTTTTTG');
   await toy(page, 'longer').click(); await toy(page, 'run').click(); await live(page, 8); await expect(page.locator('.toast')).toContainText('its child can');
   expect((await kept(page)).found).toEqual(['typo']); fine();
 });

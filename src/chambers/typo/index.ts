@@ -108,6 +108,7 @@ export const build: Build = (kit) => {
     made.set(twins > 1 ? `${text} has made a copy of itself. ${twins} of them now, and ${hall.hanging.length} hang in the workshop.` : `Left behind: ${words.slice(0, 5).join(', ') || 'nothing'}.`);
     if (twins > 1) [60, 64, 67, 72].forEach((m, i) => kit.sound.pluck(m, kit.sound.now + i * 0.09, 1.6, 0.12, i / 2 - 0.7));
     const child = SELF_COPIERS.find((c) => c.land === land && words.includes(c.strand));
+    if (mine && text.length === SELF_COPIERS[1].strand.length + 1 && text.startsWith(SELF_COPIERS[1].strand)) made.set(`This one leaves only scraps: ${words.join(', ')}. Try the same with the other row that copies itself.`);
     if (mine && twins < 2 && child) kit.secret('It cannot copy itself, and its child can. The fault was left behind in the parent.');
   }
   function run(one = false) { by = by || !auto; stopJar(); if (!beats.length || beat >= beats.length) plan(); single = one; going = true; }
@@ -187,10 +188,11 @@ export const build: Build = (kit) => {
       const go = (c: (typeof SELF_COPIERS)[number]) => { land = c.land; (mode.querySelector(`input[value=${land}]`) as HTMLInputElement).checked = true; change(c.strand, 'Now press Run.'); };
       draw(); box.value = strand;
       return h('div', {}, box,
-        button('copier', 'One that copies itself', () => go(SELF_COPIERS[strand === SELF_COPIERS[0].strand && land === 'last' ? 1 : 0])),
+        button('copier', 'One that copies itself', () => go(SELF_COPIERS[0])),
         button('run', 'Run', () => { auto = false; by = true; run(); }), button('step', 'Step', () => { auto = false; by = true; run(true); }), say.el, made.el,
         more('typo', 'Other ways to change the letters', parts.el, button('random', 'Any old strand', () => change(Array.from({ length: 12 + 2 * Math.floor(Math.random() * 5) }, () => 'ACGT'[Math.floor(Math.random() * 4)]).join(''))),
         button('longer', 'One letter more', () => change(`${strand}A`)), button('flip', 'Its other half', () => change(opposite(strand), opposite(strand) === strand ? 'Its other half is spelled just the same.' : 'This is what its partner would spell.')),
+        button('copier-2', 'Another that copies itself', () => go(SELF_COPIERS[1])),
         mode, slider('speed', 'Speed', { min: 0.5, max: 8, step: 0.5, value: speed, show: (v) => `${v}×` }, (v) => { speed = v; })),
         more('typo-jar', 'Let a whole crowd of them loose', h('p', {}, 'Some rows copy themselves and some don’t. Every turn, some fall apart. What is left after a while?'), choice('start', 'Begin with', [['one', 'four that copy themselves'], ['blind', 'random letters'], ['both', 'random letters, and one that copies itself']], start, (v) => { start = v; if (jar) openJar(); }),
         slider('slip', 'Copying mistakes in a hundred letters', { min: 0, max: 5, step: 0.5, value: slip * 100, show: (v) => v.toFixed(1) }, (v) => { slip = v / 100; if (jar) jar.rules = { ...jar.rules, slip }; }),

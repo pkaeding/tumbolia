@@ -95,7 +95,7 @@ export const build: Build = (kit) => {
   let raining = 0, beat = 0;
 
   // --- what is lit, by level ---
-  let level = 4, hero = 0, shapes = 0, moved = true, lag = 0, look = 0, busy = 0, talk = true, high = 0, muttered = false, before: Sign = 'eye';
+  let level = 4, hero = 0, shapes = 0, moved = true, lag = 0, look = 0, busy = 0, talk = true, quiet = 0, met = false, muttered = false, before: Sign = 'eye';
   const eyeAt: [number, number, number] = [0, 0, 0], follow = { focus: eyeAt, yaw: 0.35, pitch: 0.5, dist: 3 } as View & { dist: number; pitch: number };
   const line = readout('says', ''), state = readout('level-note', '');
   function pick() { let best = 1e9; for (let i = 0; i < many; i++) { const d = Math.hypot(ants.x[i]! - 2, ants.z[i]! - 6.4); if (ants.alive[i] && ants.caste[i] === 0 && d < best) { best = d; hero = i; } } }
@@ -117,7 +117,7 @@ export const build: Build = (kit) => {
   /** The visitor left the view, so the colony is seen whole again, and the slider says so. */
   function surface() { level = 4; colour(); moved = true; if (turned) { const d = dial(); turned.replaceWith(d); turned = d; } }
   function go(n: number) {
-    level = n; if (n < 2) pick();
+    level = n; quiet = 0; met = true; if (n < 2) pick();
     if (n < 2) { eyeAt[0] = ants.x[hero]!; eyeAt[2] = ants.z[hero]!; eyeAt[1] = height(eyeAt[0], eyeAt[2]) + 0.1; follow.dist = n ? 7.5 : 2.9; follow.pitch = n ? 0.75 : 0.62; kit.look(follow, surface); }
     else kit.look(n === 2 ? { focus: [3, 0, 2.6], yaw: 0.12, pitch: 0.8, dist: 15 } : n === 3 ? { focus: [innerWidth > 800 ? -2 : 0, 0, 1.8], yaw: 0, pitch: 1.1, dist: 31 } : { focus: [0, 0, 1], yaw: 0, pitch: 1.2, dist: 38.6 }, n === 4 ? undefined : surface);
     colour(); moved = true;
@@ -129,13 +129,12 @@ export const build: Build = (kit) => {
     else if (!talk && r.sign === ants.sign) { talk = true; [57, 64, 69, 72].forEach((m, i) => kit.sound.pluck(m, kit.sound.now + i * 0.13, 1.4, 0.14, i / 3 - 0.5)); }
     if (r.sign === 'IOU' && muttered && ants.sign === 'IOU') { muttered = false; kit.secret('I O U. A message needs somebody far enough away to read it. Until you came, this was only ants.'); }
   }
-  function act(seconds = 14) { busy = Math.max(busy, seconds); high = 0; }
+  function act(seconds = 14) { busy = Math.max(busy, seconds); quiet = 0; met = true; }
   function ask(s: Sign) { before = s; ants.ask(s); talk = false; act(30); if (level === 4) kit.look(whole()); }
   const whole = (): View => ({ focus: [innerWidth > 800 ? -3 : 0, 0, 2.6], yaw: 0, pitch: 1, dist: 35 });
   function touch(x: number, z: number) { if (Math.abs(x) > WIDE / 2 || Math.abs(z) > DEEP / 2) return; const n = ants.scatter(x, z, 2.6); act(20); for (let i = 0; i < Math.min(8, 2 + n / 30); i++) setTimeout(() => kit.sound.tick(0.05, 900 + Math.random() * 1800), i * 40); }
   dye(); place(0); read(); colour();
 
-  const TOP = new THREE.Vector3();
   return {
     update(dt, _t, here) {
       const run = !kit.calm || busy > 0; busy = Math.max(0, busy - dt);
@@ -154,12 +153,11 @@ export const build: Build = (kit) => {
         raining -= dt; rain.visible = raining > 0;
         fall.forEach((d, i) => { d[1] -= dt * 26; if (d[1] < 0) { d[1] += 16; if (here && i % 9 === 0) kit.sound.tick(0.03, 2200 + (i % 7) * 300); } M.makeTranslation(d[0], d[1], d[2]); rain.setMatrixAt(i, M); }); rain.instanceMatrix.needsUpdate = true;
       }
-      // It speaks for itself only to somebody who is far off and has stopped fussing.
+      // It speaks for itself only to somebody who has met it, sees the whole of it, and has stopped fussing.
       if (here) {
-        const far = kit.camera.getWorldPosition(TOP).length();
-        high = far > 37.6 && !ants.scrambled && !raining ? high + dt : 0;
-        if (high > 9 && ants.sign !== 'IOU') { muttered = true; ants.ask('IOU'); talk = false; busy = 30; }
-        if (far < 34 && ants.sign === 'IOU') { ants.ask(before); muttered = false; busy = 20; }
+        quiet = met && level === 4 && !ants.scrambled && raining <= 0 ? quiet + dt : 0;
+        if (quiet > 28 && ants.sign !== 'IOU') { muttered = true; ants.ask('IOU'); talk = false; busy = 60; kit.say('Nobody asked them anything. But the ants are on the move.'); }
+        if (level < 3 && ants.sign === 'IOU') { ants.ask(before); muttered = false; busy = 20; }
       }
     },
     controls() {
@@ -172,7 +170,7 @@ export const build: Build = (kit) => {
         button('restore', 'All ants back', () => { ants.restore(); act(); read(); }), shuffle);
     },
     playing(open) { if (level === 4 && innerWidth > 800) kit.look(open ? whole() : null); },
-    leave() { high = 0; },
+    leave() { quiet = 0; met = false; },
   };
 };
 const TILT = new THREE.Matrix4().makeRotationX(-0.5);
